@@ -31,7 +31,7 @@ from playwright.sync_api import sync_playwright
 import pymupdf
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHOTS = os.environ.get("BOJANG_SHOTS") or "/workspace/reports/bojang-guide/v7.5.3"
+SHOTS = os.environ.get("BOJANG_SHOTS") or "/workspace/reports/bojang-guide/v7.5.4"
 os.makedirs(SHOTS, exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_v7_5 import start_server, PROFILE_A, PROFILE_B  # noqa: E402
@@ -157,18 +157,20 @@ def main():
                 if tag == "A":
                     pg.evaluate(PROFILE_A)
 
-            # B. 버전 통일 (정적 검사 + 실행값)
+            # B. 버전 통일 (정적 검사 + 실행값) — 회차마다 올라가므로 version.js 값을 정본으로 씁니다
+            import re as _re
+            VER = _re.search(r"const APP_VERSION = '(v[\d.]+)'", open(os.path.join(ROOT, "version.js"), encoding="utf-8").read()).group(1)
             ver = pg.evaluate("() => ({ app: window.APP_VERSION, doc: document.title, meta: (document.querySelector('meta[name=app-version]')||{}).content })")
-            check("B. version.js·title·meta = v7.5.3", ver["app"] == "v7.5.3" and "v7.5.3" in ver["doc"] and ver["meta"] == "v7.5.3", ver)
+            check("B. version.js·title·meta = %s" % VER, ver["app"] == VER and VER in ver["doc"] and ver["meta"] == VER, ver)
             src = {f: open(os.path.join(ROOT, f), encoding="utf-8").read() for f in ("index.html", "manifest.json", "sw.js", "version.js")}
             stale = []
             for f, t in src.items():
                 if "v7.5.1" in t or "v7.5.2" in t:
                     stale.append(f)
             check("B. index/manifest/sw/version 소스에 v7.5.1·v7.5.2 없음", not stale, stale)
-            check("B. sw 캐시 이름 v7.5.3", "bojang-guide-v7.5.3" in src["sw.js"] and "bojang-guide-v7.5.3" in src["sw.js"], "")
-            check("B. manifest name v7.5.3", "v7.5.3" in json.loads(src["manifest.json"])["name"], json.loads(src["manifest.json"])["name"])
-            check("B. .app-foot에 현재 버전", "v7.5.3 기준점" in src["index.html"], "")
+            check("B. sw 캐시 이름 %s" % VER, ("bojang-guide-" + VER) in src["sw.js"], "")
+            check("B. manifest name %s" % VER, VER in json.loads(src["manifest.json"])["name"], json.loads(src["manifest.json"])["name"])
+            check("B. .app-foot에 현재 버전", (VER + " 기준점") in src["index.html"], "")
 
             # dist 재생성 + 단일 HTML 실행
             import subprocess
@@ -176,14 +178,14 @@ def main():
             single = os.path.join(ROOT, "dist", "bojang-guide.single.html")
             html = open(single, encoding="utf-8").read()
             head = html[:4000]
-            check("B. 단일 HTML — title/meta v7.5.3", "v7.5.3" in head and "v7.5.1" not in head.split("</head>")[0], "")
+            check("B. 단일 HTML — title/meta %s" % VER, VER in head and "v7.5.1" not in head.split("</head>")[0], "")
             sp = ctx.new_page()
             serr = []
             sp.on("pageerror", lambda e: serr.append(str(e)))
             sp.goto("file://" + single, wait_until="load")
             sp.wait_for_timeout(500)
             svol = sp.evaluate("() => window.APP_VERSION")
-            check("B. 단일 HTML 실행 — APP_VERSION v7.5.3", svol == "v7.5.3", (svol, serr[:2]))
+            check("B. 단일 HTML 실행 — APP_VERSION %s" % VER, svol == VER, (svol, serr[:2]))
 
             # C. 라이브 3단계 화면 노출
             pg.evaluate(PROFILE_A)

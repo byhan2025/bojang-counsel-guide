@@ -383,17 +383,23 @@
       const disc = o.disclaimer === false ? '' : (o.disclaimer || AI_DISCLAIMER);
       if (disc) this.text(disc, this.ML, y + 13.0, { size: 5.2, weight: 500, color: C.muted });
     }
-    /* 무료 체험판 워터마크 — 하단 띠 (베타 기간에는 표시되지 않습니다) */
+    /* 무료 체험판·샘플 표식 워터마크 — 페이지 맨 아래 여백 띠
+       v7.5.4: 예전에는 띠가 H-44~H-28(797.9~813.9pt)에 걸려 꼬리말 구분선(809.9pt)과
+       꼬리말 글자(813.9pt)를 덮었습니다(30장 p03에서 각주·꼬리말 겹침으로 지적).
+       꼬리말 아래 실제로 비어 있는 여백(H-12~H-3)으로 옮겨 겹침을 없앱니다. */
     watermark(text) {
       if (!text) return;
-      const y = this.H - 44;
+      const y = this.H - 12;
+      const prevMaxY = this.maxY;
       const c = this.ctx;
       c.save();
       c.globalAlpha = 0.9;
       c.fillStyle = C.tint;
-      c.fillRect(0, y, W, 16);
+      c.fillRect(0, y, W, 9);
       c.restore();
-      this.text(text, W / 2, y + 4.4, { size: 7, weight: 800, color: C.navy2, align: 'center' });
+      this.text(text, W / 2, y + 3.2, { size: 5.4, weight: 800, color: C.navy2, align: 'center' });
+      /* 이 띠는 꼬리말 아래 여백에 있으므로 본문 넘침(maxY) 계산에서 빼 둡니다 */
+      this.maxY = prevMaxY || 0;
     }
     memoBand(labels, maxH) {
       const top = (this.contentBottom || 0) + 16;

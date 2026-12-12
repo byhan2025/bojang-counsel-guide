@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
-<title>보장분석 라이프 리포트 v7.5.3 · 고객 맞춤형 보장 점검 · 리모델링 상담 가이드</title>
-<meta name="app-version" content="v7.5.3">
+<title>보장분석 라이프 리포트 v7.5.4 · 고객 맞춤형 보장 점검 · 리모델링 상담 가이드</title>
+<meta name="app-version" content="v7.5.4">
 <meta name="description" content="설계사를 위한 보장분석 라이프 리포트. 뇌혈관·뇌졸중·뇌출혈 / 허혈성심장·급성심근경색 진단비를 범위별로 입력해 합산 지급을 판독하고, 고객 30장 슬라이드와 1·10·30장 PDF로 안내합니다. 질병코드 사전·실손 세대 비교·고지 판정·적정 보험료 계산기·리모델링 비교기·내 브랜드(화이트라벨)까지.">
 <meta name="theme-color" content="#F5F8FB">
 <!-- CSP: 인라인 번들·data: 이미지·blob: PDF/워커만 허용하고 object·base 변경을 막습니다 -->
@@ -4728,6 +4728,36 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
   #deck .sl-inner{box-shadow:none !important;background:#fff !important;}
 }
 
+/* ---------- v7.5.4 — 고객 화면 첫 진입 가림 모드 제안 ----------
+   가림 모드 기본값은 OFF 그대로 두고, 고객 화면(덱)을 처음 열 때만 상단에 한 줄로 제안합니다.
+   닫으면 다시 뜨지 않고(localStorage), 켜면 바로 가림 모드가 적용됩니다. 인쇄에는 나오지 않습니다. */
+.deck-privacy-hint{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:0 2px 6px;padding:8px 10px;border-radius:12px;
+  background:rgba(255,212,122,.12);border:1px solid rgba(255,212,122,.45);
+  color:#f4e6c8;font-size:11px;font-weight:700;line-height:1.35;letter-spacing:-0.01em;
+}
+.deck-privacy-hint[hidden]{display:none !important;}
+.deck-privacy-hint .dph-ico{font-size:13px;line-height:1;}
+.deck-privacy-hint .dph-text{flex:1 1 150px;min-width:0;}
+.deck-privacy-hint .dph-text em{display:block;font-style:normal;font-weight:600;font-size:10px;color:#cfe0f2;margin-top:2px;}
+.deck-privacy-hint button{
+  flex:0 0 auto;border-radius:999px;font-family:inherit;font-weight:800;letter-spacing:-0.01em;
+}
+.deck-privacy-hint .dph-yes{
+  background:#ffd47a;border:1px solid #ffd47a;color:#3d2a05;font-size:11px;padding:7px 12px;min-height:36px;
+}
+.deck-privacy-hint .dph-no{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);color:#c8d9ea;
+  font-size:11px;padding:7px 10px;min-height:36px;
+}
+@media (max-width:640px){
+  .deck-privacy-hint{gap:6px 8px;padding:8px 9px;}
+  .deck-privacy-hint .dph-text{flex:1 1 150px;}
+  .deck-privacy-hint .dph-yes{margin-left:auto;}
+  .deck-privacy-hint .dph-yes,.deck-privacy-hint .dph-no{min-height:40px;}
+}
+
 /* ---------- v7.5.3 — 상단 헤더 터치 타깃 ----------
    모바일에서 상단 바의 가이드·메인·상담자/고객 화면 전환·계정·요금 배지가 20~29px이라
    손가락으로 누르기 어려웠습니다. 40px 이상으로 올리고(가로는 그대로) 세로 여백만 늘립니다. */
@@ -4744,8 +4774,31 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 /* 확인 모달의 기본 버튼은 삭제(빨강)가 아니라 진행(네이비) — 가림 모드·설계사용 PDF 확인 */
 #ask-modal .modal-ok{background:var(--navy-800);border-color:var(--navy-800);color:#fff;}
 
+/* =========================================================
+   v7.5.4 — 인쇄 고대비 · .no-print
+   v7.5.3까지 @media print 는 "배경만" 흰색으로 바꿨고 글자색은 다크 테마 값(#c9d6e4 계열)을
+   그대로 두었습니다. 브라우저는 배경 그래픽을 기본으로 인쇄하지 않으므로 흰 종이 위에
+   옅은 글자가 찍혀 대비가 1.4:1까지 떨어졌습니다(백지처럼 출력).
+   v7.5.4는 인쇄에서 (1) 배경을 흰색·그림자 제거로 고정하고 (2) 글자를 #111827 / #334155
+   계열로 고정합니다. 화면(screen) 표시는 그대로입니다.
+   · .no-print — 인쇄에서 숨길 컨트롤(입력 마법사·버튼·메모 입력 등)에 붙이는 클래스.
+     지금까지 HTML에만 붙어 있고 CSS 규칙이 없어 실제로는 숨겨지지 않았습니다. */
+@media print{
+  html,body{background:#fff !important;}
+  body,body *{background-image:none !important;box-shadow:none !important;text-shadow:none !important;}
+  body,body *{color:#111827 !important;}
+  /* 색면(배경색)은 걷어냅니다 — 어두운 블록 위 흰 글자가 인쇄에서 검게 눌어붙지 않게.
+     단 색 자체가 뜻을 갖는 작은 표식(i — 범례·게이지 바)은 남깁니다. */
+  body *:not(i){background-color:transparent !important;}
+  .sl-head p,.sl-src,.st-sub,.st-label,.pri-sub,.pri-sum,.cover-lead,.cover-meta dt,
+  .score-copy p,.dist-legend li,.venn-note,.claim-card p,.tl-item span,.app-foot,
+  .note-box,.sl-donut-sub,.cg-label,.cg-score,.cover-foot{color:#334155 !important;}
+  svg text{fill:#111827 !important;}
+  .no-print{display:none !important;}
+}
+
 </style>
-<!-- build 0953b1e7a681 · protected=true -->
+<!-- build 7a51c7b69f62 · protected=true -->
 </head>
 <body>
 
@@ -4807,13 +4860,13 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
   </div>
 </header>
 
-<div class="beta-bar" id="beta-bar" role="status">
+<div class="beta-bar no-print" id="beta-bar" role="status">
   <span class="bb-tag">BETA</span>
   <p><b>베타 테스트 기간</b> — Pro 전 기능(리모델링 · 10/30장 PDF · 화이트라벨) 무료</p>
   <a class="bb-link" data-feedback href="https://docs.google.com/forms/d/e/1FAIpQLSc2euPXcpWELiGYsBMod8tdC6cWWhPP_I3WgwIfc8zp6aRXUg/viewform" target="_blank" rel="noopener noreferrer">🎁 베타 피드백 남기기</a>
 </div>
 
-<div class="client-banner" aria-live="polite">
+<div class="client-banner no-print" aria-live="polite">
   <span class="dot"></span> 고객에게 보여주는 30장 프레젠테이션 화면입니다 · 입력 폼과 내부 상담 노트는 숨겨집니다
 </div>
 
@@ -4842,8 +4895,8 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
         <span class="hv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.4A3.9 3.9 0 0112 8a3.9 3.9 0 017 2.6C19 15.6 12 20 12 20z"/></svg>든든한미래</span>
       </div>
       <div class="hh-top">
-        <span class="hh-eyebrow" data-app-version-eyebrow>LIFE REPORT · BETA V7.5.1</span>
-        <span class="hh-ver" data-app-version-label>v7.5.3 · 2026.12</span>
+        <span class="hh-eyebrow" data-app-version-eyebrow>LIFE REPORT · BETA</span>
+        <span class="hh-ver" data-app-version-label>v7.5.4 · 2026.12</span>
       </div>
       <h2>무엇을 하시겠어요?</h2>
       <p>상담 전 과정을 한 화면에서 시작합니다. 입력·계산과 PDF는 <b>이 기기에서</b> 하고, 로그인해 클라우드 동기화를 켜면 상담 스냅샷(이름·연령대·성별·보험료·담보·계약·고지 체크)만 <b>Supabase(서울)</b>에 저장됩니다. 생년월일·상령일은 이 기기에만 남습니다.</p>
@@ -5059,7 +5112,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 
     <details class="app-foot-details">
       <summary>기준일 · 반영 기능 자세히 보기</summary>
-      <p class="app-foot">기준일 2026-11-17 · v7.5.3 기준점(1순위 단일 엔진 — 1장·10장·30장 플랜북·고객 덱의 1순위를 우선순위 엔진 하나로 통일 · 소스 버전 v7.5.3 통일(version.js·title·meta·배지·manifest·sw 캐시·단일 HTML) · 희귀·중증난치 산정특례 7%(2026-12-01 시행) 화면·PDF 노출 · 30장 PDF 5.8MB→2.8MB 경량화 · 뇌혈관 I65~I66 표준분류 병기 · 덱 슬라이드 최대 1280px·인쇄 시 흰 배경·덱 바 숨김 · 가림 모드 진입 확인·설계사용 30장 저장 전 확인 · 1장 PDF 담당자 표기 중복 제거 · 상단 헤더 터치 타깃 40px) · 이전 회차 기준점은 README.md의 회차별 기록에 있습니다.</p>
+      <p class="app-foot">기준일 2026-11-17 · v7.5.4 기준점(인쇄(print) 고대비 — 다크 테마 글자색이 흰 종이에 그대로 찍히던 회귀 수정·`.no-print` 규칙 추가 · "보완 후보" 표기는 범위 병기(1차 보완 X만원 / 축 전체 Y만원) · 고객 화면 첫 진입에 가림 모드 제안(기본 OFF·1회 닫기) · 반론·판독 문장 조사(josa) 오류 수정 · 30장 p03 각주—꼬리말·샘플 표식 겹침 해소 · 헤더 eyebrow 정적 버전 표기 제거 · 버전 v7.5.4 일원화) · 이전 회차 기준점은 README.md의 회차별 기록에 있습니다.</p>
     </details>
   </section>
 
@@ -5165,7 +5218,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
     <div class="view-homebar no-print"><button type="button" class="home-back" data-home="1">🏠 메인으로</button><span>상담자 상세 입력 (6단계)</span><button type="button" class="home-back hub-jump" data-inputhub="1">✎ 입력 방식</button><button type="button" class="home-back rm-jump" data-home-go="remodel">🏠 리모델링 비교기</button></div>
 
     <div class="intro-card no-print">
-      <div class="intro-eyebrow" data-app-version-eyebrow>LIFE REPORT · BETA V7.5.1</div>
+      <div class="intro-eyebrow" data-app-version-eyebrow>LIFE REPORT · BETA</div>
       <h2>상담자 입력실에서 진단하고 <br>고객 화면 30장으로 보여줍니다</h2>
       <p>입력·계산과 PDF 생성은 이 기기에서 처리됩니다. 로그인해 클라우드 동기화를 켜면 상담 스냅샷(이름·연령대·성별·보험료·담보·계약·고지 체크)이 Supabase(서울)에 저장되고, 생년월일·상령일은 서버로 보내지 않습니다.</p>
     </div>
@@ -5839,7 +5892,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
     </div>
   </div>
 </div>
-<div class="tour-invite" id="tour-invite" hidden>
+<div class="tour-invite no-print" id="tour-invite" hidden>
   <div class="ti-body">
     <b>처음이신가요?</b>
     <p>4단계로 <b>입력 → 5대 담보 → 리모델링 → PDF 저장</b>을 안내합니다.</p>
@@ -5853,6 +5906,13 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 <!-- ================= 고객 화면 : 30장 프레젠테이션 ================= -->
 <div class="deck" id="deck" hidden aria-hidden="true">
   <div class="deck-top">
+    <div class="deck-privacy-hint no-print" id="deck-privacy-hint" hidden>
+      <span class="dph-ico" aria-hidden="true">🙈</span>
+      <span class="dph-text">고객과 함께 보시나요? 가림 모드로 이름·연락처를 가립니다.
+        <em>기본 꺼짐 · 인쇄에는 안 나옴</em></span>
+      <button type="button" class="dph-yes" id="deck-privacy-yes">가림 모드 켜기</button>
+      <button type="button" class="dph-no" id="deck-privacy-no" aria-label="이 안내 닫기">닫기</button>
+    </div>
     <div class="deck-chips" id="deck-chips" role="group" aria-label="영역 점프"></div>
     <div class="deck-tools">
       <button type="button" class="deck-home" id="deck-home" aria-label="메인 화면으로">🏠 메인</button>
@@ -6011,7 +6071,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 
 <footer class="app-legal no-print" id="app-legal">
   <div class="al-brand">
-    <b>보장분석 라이프 리포트 <em data-app-version>v7.5.3</em></b>
+    <b>보장분석 라이프 리포트 <em data-app-version>v7.5.4</em></b>
     <span>상담 보조 도구 · 실제 지급 여부와 금액은 가입 상품의 약관·증권이 기준입니다</span>
   </div>
   <div class="al-links">
@@ -6024,7 +6084,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 (function (root) {
   'use strict';
 
-  const APP_VERSION = 'v7.5.3';
+  const APP_VERSION = 'v7.5.4';
   const APP_VERSION_NUM = APP_VERSION.replace(/^v/, '');
   const APP_VERSION_MONTH = '2026.12';
   const APP_TAGLINE = '고객 맞춤형 보장 점검 · 리모델링 상담 가이드';
@@ -11031,14 +11091,17 @@ const PLAN_FRONT = {
 
     watermark(text) {
       if (!text) return;
-      const y = this.H - 44;
+      const y = this.H - 12;
+      const prevMaxY = this.maxY;
       const c = this.ctx;
       c.save();
       c.globalAlpha = 0.9;
       c.fillStyle = C.tint;
-      c.fillRect(0, y, W, 16);
+      c.fillRect(0, y, W, 9);
       c.restore();
-      this.text(text, W / 2, y + 4.4, { size: 7, weight: 800, color: C.navy2, align: 'center' });
+      this.text(text, W / 2, y + 3.2, { size: 5.4, weight: 800, color: C.navy2, align: 'center' });
+
+      this.maxY = prevMaxY || 0;
     }
     memoBand(labels, maxH) {
       const top = (this.contentBottom || 0) + 16;
@@ -12648,6 +12711,20 @@ const PLAN_FRONT = {
 
   const TREAT_SHORT = { surgery: '암수술', drug: '항암약물', radio: '항암방사선', icu: '중환자실', extra: '비급여' };
 
+  function gapSum(entry) {
+    return ((entry && entry.gaps) || []).reduce((a, g) => a + Number((g && g.need) || 0), 0);
+  }
+  function firstGapNeed(entry) {
+    const g = ((entry && entry.gaps) || [])[0];
+    return g ? Number(g.need || 0) : 0;
+  }
+  function gapScope(entry) {
+    const f = firstGapNeed(entry), t = gapSum(entry);
+    if (!f && !t) return '';
+    if (f === t) return `보완 후보 ${won(f)}만원`;
+    return `1차 보완 ${won(f)}만원(축 전체 ${won(t)}만원)`;
+  }
+
   const statById = (id) => STATS.find((s) => s.id === id);
 
   const PK = (row, key) => (row && row.r.parts.find((p) => p.key === key)) || { val: 0, rec: 0, fill: 0, subs: [], pct: 0, option: null };
@@ -13089,7 +13166,11 @@ const PLAN_FRONT = {
     if (m.first) {
       s.text(`1순위 ${m.first.item.name}`, fx, y + 24, { size: 11, weight: 800, color: C.heroGold });
       s.text(`${m.first.pct}% · ${m.first.label}`, fx, y + 40, { size: 6.8, weight: 600, color: '#fff' });
-      if (m.first.gaps.length) s.text(`보완 후보 ${won(m.first.gaps[0].need)}만원`, fx, y + 50, { size: 6.8, weight: 700, color: C.heroWarn });
+      if (m.first.gaps.length) {
+        const fs = firstGapNeed(m.first), ts = gapSum(m.first);
+        s.text(`1차 보완 ${won(fs)}만원`, fx, y + 50, { size: 6.8, weight: 700, color: C.heroWarn });
+        if (ts !== fs) s.text(`축 전체 ${won(ts)}만원`, fx, y + 58, { size: 6.2, weight: 600, color: C.heroInk2 });
+      }
     } else {
       s.text('구조 유지', fx, y + 24, { size: 11, weight: 800, color: C.heroOk });
       s.text('금액·갱신 점검', fx, y + 40, { size: 6.8, weight: 600, color: '#fff' });
@@ -13109,7 +13190,7 @@ const PLAN_FRONT = {
       ['현재 보장', s.ML + rankW + 6, 'left'],
       ['충족도', s.ML + rankW + curW + 4, 'left'],
       ['판정', s.ML + rankW + curW + gauW + verdictW / 2, 'center'],
-      ['보완 후보', s.ML + w - 7, 'right']
+      ['보완 후보(축 전체)', s.ML + w - 7, 'right']
     ];
     heads.forEach((h) => s.text(h[0], h[1], y + 5, { size: 6.2, weight: 700, color: '#fff', align: h[2] }));
     let cy = y + headH;
@@ -13495,7 +13576,7 @@ const PLAN_FRONT = {
             : (p.type === 'scale' ? (REC_SCOPE[r.item.key] || (p.option ? p.option.label : '—')) : (p.part && p.part.options ? (p.part.options[p.part.options.length - 1].label) : '—'));
         return [`${r.priRank || r.item.rank}. ${r.item.name}`, { text: cur, weight: 600 }, { text: tgt, color: C.muted }, { text: r.label, badge: r.level, align: 'center' }, { text: r.gaps.length ? `+${won(r.gaps.reduce((a, g) => a + g.need, 0))}만원` : '—', color: r.gaps.length ? C.red : C.muted, weight: 700 }];
       });
-      y = s.table(s.ML, y, s.CW, ['우선순위', '현재 보장', '권장 기준', '상태', '보완 후보'], rows, {
+      y = s.table(s.ML, y, s.CW, ['우선순위', '현재 보장', '권장 기준', '상태', '보완 후보(축 전체)'], rows, {
         widths: [86, 128, 128, 96, 77], size: 6.8, rowH: 16.5, align: ['left', 'left', 'left', 'center', 'right']
       });
       const sT = PK(m.rows[0], 'treatment');
@@ -13765,7 +13846,7 @@ const PLAN_FRONT = {
         { text: r.label, badge: r.level, align: 'center' },
         { text: r.gaps.length ? `${won(r.gaps.reduce((a, g) => a + g.need, 0))}만원` : (r.level === 'ok' ? '—' : '범위 점검'), weight: 700, color: r.gaps.length ? C.red : C.muted, align: 'right' }
       ]);
-      y = s.table(s.ML, y + 2, s.CW, ['우선순위', '현재 보장', '충족도', '판정', '보완 후보'], rows5, {
+      y = s.table(s.ML, y + 2, s.CW, ['우선순위', '현재 보장', '충족도', '판정', '보완 후보(축 전체)'], rows5, {
         widths: [86, 214, 56, 88, 71], size: 6.6, rowH: 25, align: ['left', 'left', 'center', 'center', 'right']
       });
       s.footer({ left: `${m.client.name}님 · 보장 진단 결과`, right: '02 / 10' });
@@ -13890,7 +13971,7 @@ const PLAN_FRONT = {
       ], { accent: C.blue });
       y = s.sectionHead(s.ML, y + 6, s.CW, '02', '암 담보 코드 · 지급 구조', null);
       y = codeTable(s, s.ML, y + 2, s.CW, PLAYBOOK_CODES('cancer'), { rowH: 12.4 });
-      y = s.sectionHead(s.ML, y + 6, s.CW, '03', '지금 채울 것 — 담당자 소견', cr.gaps.length ? `${won(cr.gaps[0].need)}만원 보완 후보` : '기준선 이상');
+      y = s.sectionHead(s.ML, y + 6, s.CW, '03', '지금 채울 것 — 담당자 소견', cr.gaps.length ? gapScope(cr) : '기준선 이상');
       y = ownerNote(s, m, y, cancerNote(m), { accent: C.blue });
       y = s.sectionHead(s.ML, y + 6, s.CW, '04', '설계 권장안 — 암 주요치료비 5종 세부', '권장 기준 — 예산에 맞춰 조정합니다');
       const recs = [
@@ -14845,7 +14926,7 @@ const PLAN_FRONT = {
         s.text(`${first.name}`, cx + 11, my + 17, { size: 13, weight: 800, color: C.navy });
         badge(s, cx + cw - 86, my + 8, first.touch);
         s.text(`${first.pct}% · 점수 ${first.score.toFixed(2)} · ${first.pages}p`, cx + cw - 11, my + 21, { size: 6.2, weight: 700, color: C.blue, align: 'right' });
-        s.text('오늘의 한 칸', cx + 11, my + 38, { size: 5.6, weight: 800, color: C.muted });
+        s.text(gapSum(first) !== firstGapNeed(first) ? `오늘의 한 칸(축 전체 ${fund(gapSum(first))})` : '오늘의 한 칸', cx + 11, my + 38, { size: 5.6, weight: 800, color: C.muted });
         s.para(PR.firstGapLine(first), cx + 11, my + 47, cw - 22, { size: 6.6, weight: 600, color: C.ink, lh: 1.35 });
         s.text('왜 이 항목인가', cx + 11, my + 68, { size: 5.6, weight: 800, color: C.muted });
         const rl = PR.reasonLines(first);
@@ -14950,7 +15031,9 @@ const PLAN_FRONT = {
 
       y = s.para('고객용 3장 순위도 이 30장 플랜북과 같은 엔진(5축 충족도 + 상담가중·시급·실효·난이도)으로 계산합니다. 1장·10장 PDF, 고객용 덱의 1순위도 모두 같은 값입니다.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
       y += 3;
-      if (y < s.limit - 22) s.para('순서를 바꾸는 신호 — ① 고객이 먼저 특정 담보를 걱정하면 그 담보를 앞으로 ② 청구 질문이 나오면 그 코드 페이지를 먼저 ③ 증권에서 다른 공백이 확인되면 그 항목으로 교체. 순서는 참고값이고 판단은 설계사가 합니다.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
+
+      const lastNote = '순서를 바꾸는 신호 — ① 고객이 먼저 특정 담보를 걱정하면 그 담보를 앞으로 ② 청구 질문이 나오면 그 코드 페이지를 먼저 ③ 증권에서 다른 공백이 확인되면 그 항목으로 교체. 순서는 참고값이고 판단은 설계사가 합니다.';
+      if (y + s.height(lastNote, s.CW, 6.0, 1.4) <= s.limit - 4) s.para(lastNote, s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
       foot(s, no, '터치 로드맵');
     });
 
@@ -15637,7 +15720,7 @@ const PLAN_FRONT = {
       y = blockTitle(s, y, '증권에서 확인할 세 줄', '금액보다 구조');
       y = s.checks(s.ML, y, s.CW, checkLines(e.key), { size: 6.4, rowH: 13 });
       y += 4;
-      if (y < s.limit - 40) y = noteStrip(s, y, `${m.client.name}님 ${e.name}는 기준의 ${e.pct}%입니다. ${e.gaps.length ? `부족분은 ${e.gaps.map((g) => `${g.label} ${fund(g.need)}`).slice(0, 2).join(', ')} 순서로 봅니다.` : '금액은 기준선 이상이므로 지급 조건을 확인합니다.'}`, { size: 5.8 });
+      if (y < s.limit - 40) y = noteStrip(s, y, `${m.client.name}님 ${josa(e.name, '은는')} 기준의 ${e.pct}%입니다. ${e.gaps.length ? `부족분은 ${e.gaps.map((g) => `${g.label} ${fund(g.need)}`).slice(0, 2).join(', ')} 순서로 봅니다.` : '금액은 기준선 이상이므로 지급 조건을 확인합니다.'}`, { size: 5.8 });
       foot(s, no, `${e.order}번째 · ${e.name} 판독`);
     }
     function detailOf(key) {
@@ -16027,7 +16110,7 @@ const PLAN_FRONT = {
       y += 10;
       y = blockTitle(s, y, '반론 뒤에 이어서 물을 것', '대응이 아니라 확인 질문');
       y = s.table(s.ML, y, s.CW, ['상황', '이어서 물을 질문'], [
-        ['고객이 금액을 물을 때', `"${e.name}은 지금 기준의 ${e.pct}%입니다. 어느 칸이 가장 신경 쓰이세요?"`],
+        ['고객이 금액을 물을 때', `"${josa(e.name, '은는')} 지금 기준의 ${e.pct}%입니다. 어느 칸이 가장 신경 쓰이세요?"`],
         ['증권을 안 가져왔을 때', '"담보명과 코드만 사진으로 보내주시면 오늘 바로 확인해 드리겠습니다."'],
         ['가족과 상의하겠다고 할 때', '"배우자분께 설명하실 때 필요한 1장 요약을 준비해 드릴까요?"']
       ], { widths: [130, 385], size: 6.4, rowH: 23, align: ['left', 'left'] });
@@ -16280,6 +16363,15 @@ const PLAN_FRONT = {
   const TONE = { ok: '#0e9c86', need: '#d9821b', gap: '#d9382f', warn: '#d9821b', info: '#1264b0' };
   const LEVEL = { enough: '충분', check: '점검', short: '보완 후보', none: '미가입' };
 
+  const gapScope = (entry) => {
+    const gs = ((entry && entry.gaps) || []);
+    const f = gs.length ? Number(gs[0].need || 0) : 0;
+    const t = gs.reduce((a, g) => a + Number((g && g.need) || 0), 0);
+    if (!f && !t) return '';
+    if (f === t) return `보완 후보 ${won(f)}만원`;
+    return `1차 보완 ${won(f)}만원(축 전체 ${won(t)}만원)`;
+  };
+
   const effOf = (s) => Number(s && (s.eff != null ? s.eff : s.val)) || 0;
   const effSumOf = (p) => (p && p.subs && p.subs.length) ? p.subs.reduce((a, s) => a + effOf(s), 0) : Number((p && p.val) || 0) || 0;
   const effCntOf = (p) => (p && p.subs && p.subs.length) ? p.subs.filter((s) => effOf(s) > 0).length : (Number(p && p.val) > 0 ? 1 : 0);
@@ -16302,6 +16394,17 @@ const PLAN_FRONT = {
   let seniorOn = false;
   function lsBool(key) { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
   function lsSave(key, v) { try { localStorage.setItem(key, v ? '1' : '0'); } catch (e) {   } }
+
+  const PRIVACY_HINT_KEY = 'bojang.privacyHint.v1';
+  function privacyOn() {
+    try { return !!(root.BojangSmartKey && root.BojangSmartKey.privacy && root.BojangSmartKey.privacy.enabled()); } catch (e) { return false; }
+  }
+  function privacyHint(el, force) {
+    if (!el) return false;
+    if (privacyOn() || (force !== true && lsBool(PRIVACY_HINT_KEY))) { el.hidden = true; return false; }
+    el.hidden = false;
+    return true;
+  }
   function applySenior(on) {
     seniorOn = !!on;
     const deck = $('#deck');
@@ -16590,7 +16693,7 @@ const PLAN_FRONT = {
       </div>
       ${m.first
         ? `<div class="first-call"><span>1순위 보강</span><b>1순위 ${esc(m.first.item.name)}</b>
-           <em>${m.first.pct}% · ${esc(m.first.label)}${m.first.gaps.length ? ` · ${won(m.first.gaps[0].need)}만원 보완 후보` : ''}</em></div>
+           <em>${m.first.pct}% · ${esc(m.first.label)}${m.first.gaps.length ? ` · ${gapScope(m.first)}` : ''}</em></div>
            ${m.thinnest && m.thinnest.item.key !== m.first.item.key ? `<p class="sl-src thin-line">충족도만 보면 <b>${esc(m.thinnest.item.name)} ${m.thinnest.pct}%</b>가 가장 낮습니다. 이 장의 1순위는 충족도에 상담가중·시급·실효·난이도를 더한 <b>우선순위 엔진</b> 기준입니다.</p>` : ''}`
         : noteBox('5대 담보가 기준선을 넘었습니다. 이제는 금액 조정과 갱신 대비가 남은 과제입니다.', 'ok')}
       <p class="sl-src">이 장의 순서와 1순위는 앱의 <b>우선순위 엔진</b>(BojangPriority — 충족도·상담가중·시급·실효·난이도) 하나로 계산합니다. 1장·10장 PDF와 설계사용 30장 플랜북도 같은 값을 씁니다.</p>`, {});
@@ -17248,7 +17351,7 @@ const PLAN_FRONT = {
     stage.innerHTML = slides.map((sl, i) => {
       const nx = slides[i + 1];
       const nextLine = (sl.no > 1 && nx)
-        ? `<div class="sl-nextline"><span>다음</span><b>${String(nx.no).padStart(2, '0')} · ${esc(titleOf(nx))}</b><i>›</i></div>`
+        ? `<div class="sl-nextline no-print"><span>다음</span><b>${String(nx.no).padStart(2, '0')} · ${esc(titleOf(nx))}</b><i>›</i></div>`
         : '';
       const lk = locked(sl.no);
       return `
@@ -17465,6 +17568,23 @@ const PLAN_FRONT = {
     });
     $('#deck-prev').addEventListener('click', prev);
     $('#deck-next').addEventListener('click', next);
+    /* v7.5.4 — 가림 모드 제안: 켜면 바로 적용(확인 모달 없이), 닫으면 다시 뜨지 않습니다 */
+    const pHint = $('#deck-privacy-hint');
+    const pHintYes = $('#deck-privacy-yes');
+    const pHintNo = $('#deck-privacy-no');
+    if (pHintYes) pHintYes.addEventListener('click', () => {
+      const api = root.BojangSmartKey && root.BojangSmartKey.privacy;
+      lsSave(PRIVACY_HINT_KEY, true);
+      try {
+        if (api && typeof api.apply === 'function') api.apply(true);
+        else if (api && api.setEnabled) api.setEnabled(true);
+      } catch (e) { /* 실패하면 원래 표시 */ }
+      if (pHint) pHint.hidden = true;
+    });
+    if (pHintNo) pHintNo.addEventListener('click', () => {
+      lsSave(PRIVACY_HINT_KEY, true);
+      if (pHint) pHint.hidden = true;
+    });
     const dHome = $('#deck-home');
     if (dHome) dHome.addEventListener('click', () => { if (H && H.onHome) H.onHome(); });
     $('#deck-filter').addEventListener('click', () => applyFilter(!needOnly));
@@ -17539,6 +17659,7 @@ const PLAN_FRONT = {
     deck.setAttribute('aria-hidden', 'false');
     document.body.classList.add('is-client');
     applySenior(seniorOn);
+    privacyHint($('#deck-privacy-hint'));
     const sig = signature(state);
     if (!built || sig !== lastSig) {
       lastSig = sig;
@@ -17557,9 +17678,6 @@ const PLAN_FRONT = {
 
   /* v7.5.2 — 가림 모드 ON/OFF 도 렌더 서명에 넣습니다.
      그래야 고객 화면에서 가림 칩을 토글할 때 생년월일·상령일(D-day)이 즉시 다시 그려져 가려집니다. */
-  function privacyOn() {
-    try { return !!(root.BojangSmartKey && root.BojangSmartKey.privacy && root.BojangSmartKey.privacy.enabled()); } catch (e) { return false; }
-  }
   function signature(state) {
     return JSON.stringify({
       c: state.client, cov: state.cov, age: state.age, gender: state.gender, job: state.job,
@@ -17585,7 +17703,7 @@ const PLAN_FRONT = {
     }
   }
 
-  root.BojangDeck = { init, show, hide, refresh, goTo, next, prev, simulate, total: 30, senior: applySenior, isSenior: () => seniorOn, warnCard, renewChartSVG };
+  root.BojangDeck = { init, show, hide, refresh, goTo, next, prev, simulate, total: 30, senior: applySenior, isSenior: () => seniorOn, warnCard, renewChartSVG, privacyHint };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -24408,7 +24526,7 @@ const PLAN_FRONT = {
   }
 
   function privacyChipHTML() {
-    return '<button type="button" class="sk-privacy-chip" id="sk-privacy-chip" aria-pressed="false">🙈 가림 모드 OFF</button>';
+    return '<button type="button" class="sk-privacy-chip no-print" id="sk-privacy-chip" aria-pressed="false">🙈 가림 모드 OFF</button>';
   }
   function lockFabHTML() {
     return '<button type="button" class="sk-lock-fab" id="sk-lock-fab" aria-label="화면 잠금">🔒</button>';
@@ -24585,6 +24703,8 @@ const PLAN_FRONT = {
     },
     privacy: {
       setEnabled: (v) => privacy.setEnabled(v), enabled: () => privacy.enabled(),
+
+      apply: (v) => privacy.applyEnabled(v),
       maskName: (n) => privacy.maskName(n), maskText: (t) => privacy.maskText(t),
       refresh: () => privacy.refresh(), syncInputs: () => privacy.syncInputs()
     },

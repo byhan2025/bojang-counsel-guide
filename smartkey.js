@@ -1867,7 +1867,7 @@
   }
 
   function privacyChipHTML() {
-    return '<button type="button" class="sk-privacy-chip" id="sk-privacy-chip" aria-pressed="false">🙈 가림 모드 OFF</button>';
+    return '<button type="button" class="sk-privacy-chip no-print" id="sk-privacy-chip" aria-pressed="false">🙈 가림 모드 OFF</button>';
   }
   function lockFabHTML() {
     return '<button type="button" class="sk-lock-fab" id="sk-lock-fab" aria-label="화면 잠금">🔒</button>';
@@ -2047,6 +2047,8 @@
     },
     privacy: {
       setEnabled: (v) => privacy.setEnabled(v), enabled: () => privacy.enabled(),
+      /* v7.5.4 — 고객 화면 첫 진입 제안처럼 '이미 켜기로 마음 정한' 자리에서 확인 모달 없이 바로 적용 */
+      apply: (v) => privacy.applyEnabled(v),
       maskName: (n) => privacy.maskName(n), maskText: (t) => privacy.maskText(t),
       refresh: () => privacy.refresh(), syncInputs: () => privacy.syncInputs()
     },

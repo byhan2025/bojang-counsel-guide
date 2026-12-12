@@ -28,6 +28,16 @@
   const consultantText = (m) => String((m && m.client && m.client.consultant) || '').replace(/^담당\s*/, '') || '컨설턴트';
   const TONE = { ok: '#0e9c86', need: '#d9821b', gap: '#d9382f', warn: '#d9821b', info: '#1264b0' };
   const LEVEL = { enough: '충분', check: '점검', short: '보완 후보', none: '미가입' };
+  /* v7.5.4 — "보완 후보"의 범위 병기 (report.js의 같은 이름 헬퍼와 같은 문구를 씁니다).
+     한 담보 축에도 첫 공백(1차)과 축 전체 합이 다릅니다 — 1차 보완 X만원(축 전체 Y만원). */
+  const gapScope = (entry) => {
+    const gs = ((entry && entry.gaps) || []);
+    const f = gs.length ? Number(gs[0].need || 0) : 0;
+    const t = gs.reduce((a, g) => a + Number((g && g.need) || 0), 0);
+    if (!f && !t) return '';
+    if (f === t) return `보완 후보 ${won(f)}만원`;
+    return `1차 보완 ${won(f)}만원(축 전체 ${won(t)}만원)`;
+  };
   /* v6.1 — 직접 기재 담보를 포함한 실포값. 모델과 같은 정의를 씁니다. */
   const effOf = (s) => Number(s && (s.eff != null ? s.eff : s.val)) || 0;
   const effSumOf = (p) => (p && p.subs && p.subs.length) ? p.subs.reduce((a, s) => a + effOf(s), 0) : Number((p && p.val) || 0) || 0;
@@ -52,6 +62,19 @@
   let seniorOn = false;
   function lsBool(key) { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
   function lsSave(key, v) { try { localStorage.setItem(key, v ? '1' : '0'); } catch (e) { /* private mode */ } }
+
+  /* v7.5.4 — 고객 화면(덱) 첫 진입에만 "가림 모드 제안"을 한 줄 띄웁니다.
+     가림 모드 기본값은 OFF 그대로입니다. 닫으면 그 기기에서는 다시 뜨지 않습니다(1회 닫기). */
+  const PRIVACY_HINT_KEY = 'bojang.privacyHint.v1';
+  function privacyOn() {
+    try { return !!(root.BojangSmartKey && root.BojangSmartKey.privacy && root.BojangSmartKey.privacy.enabled()); } catch (e) { return false; }
+  }
+  function privacyHint(el, force) {
+    if (!el) return false;
+    if (privacyOn() || (force !== true && lsBool(PRIVACY_HINT_KEY))) { el.hidden = true; return false; }
+    el.hidden = false;
+    return true;
+  }
   function applySenior(on) {
     seniorOn = !!on;
     const deck = $('#deck');
@@ -352,7 +375,7 @@
       </div>
       ${m.first
         ? `<div class="first-call"><span>1순위 보강</span><b>1순위 ${esc(m.first.item.name)}</b>
-           <em>${m.first.pct}% · ${esc(m.first.label)}${m.first.gaps.length ? ` · ${won(m.first.gaps[0].need)}만원 보완 후보` : ''}</em></div>
+           <em>${m.first.pct}% · ${esc(m.first.label)}${m.first.gaps.length ? ` · ${gapScope(m.first)}` : ''}</em></div>
            ${m.thinnest && m.thinnest.item.key !== m.first.item.key ? `<p class="sl-src thin-line">충족도만 보면 <b>${esc(m.thinnest.item.name)} ${m.thinnest.pct}%</b>가 가장 낮습니다. 이 장의 1순위는 충족도에 상담가중·시급·실효·난이도를 더한 <b>우선순위 엔진</b> 기준입니다.</p>` : ''}`
         : noteBox('5대 담보가 기준선을 넘었습니다. 이제는 금액 조정과 갱신 대비가 남은 과제입니다.', 'ok')}
       <p class="sl-src">이 장의 순서와 1순위는 앱의 <b>우선순위 엔진</b>(BojangPriority — 충족도·상담가중·시급·실효·난이도) 하나로 계산합니다. 1장·10장 PDF와 설계사용 30장 플랜북도 같은 값을 씁니다.</p>`, {});
@@ -1017,7 +1040,7 @@
     stage.innerHTML = slides.map((sl, i) => {
       const nx = slides[i + 1];
       const nextLine = (sl.no > 1 && nx)
-        ? `<div class="sl-nextline"><span>다음</span><b>${String(nx.no).padStart(2, '0')} · ${esc(titleOf(nx))}</b><i>›</i></div>`
+        ? `<div class="sl-nextline no-print"><span>다음</span><b>${String(nx.no).padStart(2, '0')} · ${esc(titleOf(nx))}</b><i>›</i></div>`
         : '';
       const lk = locked(sl.no);
       return `
@@ -1234,6 +1257,23 @@
     });
     $('#deck-prev').addEventListener('click', prev);
     $('#deck-next').addEventListener('click', next);
+    /* v7.5.4 — 가림 모드 제안: 켜면 바로 적용(확인 모달 없이), 닫으면 다시 뜨지 않습니다 */
+    const pHint = $('#deck-privacy-hint');
+    const pHintYes = $('#deck-privacy-yes');
+    const pHintNo = $('#deck-privacy-no');
+    if (pHintYes) pHintYes.addEventListener('click', () => {
+      const api = root.BojangSmartKey && root.BojangSmartKey.privacy;
+      lsSave(PRIVACY_HINT_KEY, true);
+      try {
+        if (api && typeof api.apply === 'function') api.apply(true);
+        else if (api && api.setEnabled) api.setEnabled(true);
+      } catch (e) { /* 실패하면 원래 표시 */ }
+      if (pHint) pHint.hidden = true;
+    });
+    if (pHintNo) pHintNo.addEventListener('click', () => {
+      lsSave(PRIVACY_HINT_KEY, true);
+      if (pHint) pHint.hidden = true;
+    });
     const dHome = $('#deck-home');
     if (dHome) dHome.addEventListener('click', () => { if (H && H.onHome) H.onHome(); });
     $('#deck-filter').addEventListener('click', () => applyFilter(!needOnly));
@@ -1308,6 +1348,7 @@
     deck.setAttribute('aria-hidden', 'false');
     document.body.classList.add('is-client');
     applySenior(seniorOn);
+    privacyHint($('#deck-privacy-hint'));
     const sig = signature(state);
     if (!built || sig !== lastSig) {
       lastSig = sig;
@@ -1326,9 +1367,6 @@
 
   /* v7.5.2 — 가림 모드 ON/OFF 도 렌더 서명에 넣습니다.
      그래야 고객 화면에서 가림 칩을 토글할 때 생년월일·상령일(D-day)이 즉시 다시 그려져 가려집니다. */
-  function privacyOn() {
-    try { return !!(root.BojangSmartKey && root.BojangSmartKey.privacy && root.BojangSmartKey.privacy.enabled()); } catch (e) { return false; }
-  }
   function signature(state) {
     return JSON.stringify({
       c: state.client, cov: state.cov, age: state.age, gender: state.gender, job: state.job,
@@ -1354,5 +1392,5 @@
     }
   }
 
-  root.BojangDeck = { init, show, hide, refresh, goTo, next, prev, simulate, total: 30, senior: applySenior, isSenior: () => seniorOn, warnCard, renewChartSVG };
+  root.BojangDeck = { init, show, hide, refresh, goTo, next, prev, simulate, total: 30, senior: applySenior, isSenior: () => seniorOn, warnCard, renewChartSVG, privacyHint };
 })(typeof window !== 'undefined' ? window : globalThis);

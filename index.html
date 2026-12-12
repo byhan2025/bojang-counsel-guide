@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
-<title>보장분석 라이프 리포트 v7.5.3 · 고객 맞춤형 보장 점검 · 리모델링 상담 가이드</title>
-<meta name="app-version" content="v7.5.3">
+<title>보장분석 라이프 리포트 v7.5.4 · 고객 맞춤형 보장 점검 · 리모델링 상담 가이드</title>
+<meta name="app-version" content="v7.5.4">
 <meta name="description" content="설계사를 위한 보장분석 라이프 리포트. 뇌혈관·뇌졸중·뇌출혈 / 허혈성심장·급성심근경색 진단비를 범위별로 입력해 합산 지급을 판독하고, 고객 30장 슬라이드와 1·10·30장 PDF로 안내합니다. 질병코드 사전·실손 세대 비교·고지 판정·적정 보험료 계산기·리모델링 비교기·내 브랜드(화이트라벨)까지.">
 <meta name="theme-color" content="#F5F8FB">
 <!-- CSP: 인라인 번들·data: 이미지·blob: PDF/워커만 허용하고 object·base 변경을 막습니다 -->
@@ -78,13 +78,13 @@
   </div>
 </header>
 
-<div class="beta-bar" id="beta-bar" role="status">
+<div class="beta-bar no-print" id="beta-bar" role="status">
   <span class="bb-tag">BETA</span>
   <p><b>베타 테스트 기간</b> — Pro 전 기능(리모델링 · 10/30장 PDF · 화이트라벨) 무료</p>
   <a class="bb-link" data-feedback href="https://docs.google.com/forms/d/e/1FAIpQLSc2euPXcpWELiGYsBMod8tdC6cWWhPP_I3WgwIfc8zp6aRXUg/viewform" target="_blank" rel="noopener noreferrer">🎁 베타 피드백 남기기</a>
 </div>
 
-<div class="client-banner" aria-live="polite">
+<div class="client-banner no-print" aria-live="polite">
   <span class="dot"></span> 고객에게 보여주는 30장 프레젠테이션 화면입니다 · 입력 폼과 내부 상담 노트는 숨겨집니다
 </div>
 
@@ -113,8 +113,8 @@
         <span class="hv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.4A3.9 3.9 0 0112 8a3.9 3.9 0 017 2.6C19 15.6 12 20 12 20z"/></svg>든든한미래</span>
       </div>
       <div class="hh-top">
-        <span class="hh-eyebrow" data-app-version-eyebrow>LIFE REPORT · BETA V7.5.1</span>
-        <span class="hh-ver" data-app-version-label>v7.5.3 · 2026.12</span>
+        <span class="hh-eyebrow" data-app-version-eyebrow>LIFE REPORT · BETA</span>
+        <span class="hh-ver" data-app-version-label>v7.5.4 · 2026.12</span>
       </div>
       <h2>무엇을 하시겠어요?</h2>
       <p>상담 전 과정을 한 화면에서 시작합니다. 입력·계산과 PDF는 <b>이 기기에서</b> 하고, 로그인해 클라우드 동기화를 켜면 상담 스냅샷(이름·연령대·성별·보험료·담보·계약·고지 체크)만 <b>Supabase(서울)</b>에 저장됩니다. 생년월일·상령일은 이 기기에만 남습니다.</p>
@@ -330,7 +330,7 @@
 
     <details class="app-foot-details">
       <summary>기준일 · 반영 기능 자세히 보기</summary>
-      <p class="app-foot">기준일 2026-11-17 · v7.5.3 기준점(1순위 단일 엔진 — 1장·10장·30장 플랜북·고객 덱의 1순위를 우선순위 엔진 하나로 통일 · 소스 버전 v7.5.3 통일(version.js·title·meta·배지·manifest·sw 캐시·단일 HTML) · 희귀·중증난치 산정특례 7%(2026-12-01 시행) 화면·PDF 노출 · 30장 PDF 5.8MB→2.8MB 경량화 · 뇌혈관 I65~I66 표준분류 병기 · 덱 슬라이드 최대 1280px·인쇄 시 흰 배경·덱 바 숨김 · 가림 모드 진입 확인·설계사용 30장 저장 전 확인 · 1장 PDF 담당자 표기 중복 제거 · 상단 헤더 터치 타깃 40px) · 이전 회차 기준점은 README.md의 회차별 기록에 있습니다.</p>
+      <p class="app-foot">기준일 2026-11-17 · v7.5.4 기준점(인쇄(print) 고대비 — 다크 테마 글자색이 흰 종이에 그대로 찍히던 회귀 수정·`.no-print` 규칙 추가 · "보완 후보" 표기는 범위 병기(1차 보완 X만원 / 축 전체 Y만원) · 고객 화면 첫 진입에 가림 모드 제안(기본 OFF·1회 닫기) · 반론·판독 문장 조사(josa) 오류 수정 · 30장 p03 각주—꼬리말·샘플 표식 겹침 해소 · 헤더 eyebrow 정적 버전 표기 제거 · 버전 v7.5.4 일원화) · 이전 회차 기준점은 README.md의 회차별 기록에 있습니다.</p>
     </details>
   </section>
 
@@ -436,7 +436,7 @@
     <div class="view-homebar no-print"><button type="button" class="home-back" data-home="1">🏠 메인으로</button><span>상담자 상세 입력 (6단계)</span><button type="button" class="home-back hub-jump" data-inputhub="1">✎ 입력 방식</button><button type="button" class="home-back rm-jump" data-home-go="remodel">🏠 리모델링 비교기</button></div>
 
     <div class="intro-card no-print">
-      <div class="intro-eyebrow" data-app-version-eyebrow>LIFE REPORT · BETA V7.5.1</div>
+      <div class="intro-eyebrow" data-app-version-eyebrow>LIFE REPORT · BETA</div>
       <h2>상담자 입력실에서 진단하고 <br>고객 화면 30장으로 보여줍니다</h2>
       <p>입력·계산과 PDF 생성은 이 기기에서 처리됩니다. 로그인해 클라우드 동기화를 켜면 상담 스냅샷(이름·연령대·성별·보험료·담보·계약·고지 체크)이 Supabase(서울)에 저장되고, 생년월일·상령일은 서버로 보내지 않습니다.</p>
     </div>
@@ -1110,7 +1110,7 @@
     </div>
   </div>
 </div>
-<div class="tour-invite" id="tour-invite" hidden>
+<div class="tour-invite no-print" id="tour-invite" hidden>
   <div class="ti-body">
     <b>처음이신가요?</b>
     <p>4단계로 <b>입력 → 5대 담보 → 리모델링 → PDF 저장</b>을 안내합니다.</p>
@@ -1124,6 +1124,13 @@
 <!-- ================= 고객 화면 : 30장 프레젠테이션 ================= -->
 <div class="deck" id="deck" hidden aria-hidden="true">
   <div class="deck-top">
+    <div class="deck-privacy-hint no-print" id="deck-privacy-hint" hidden>
+      <span class="dph-ico" aria-hidden="true">🙈</span>
+      <span class="dph-text">고객과 함께 보시나요? 가림 모드로 이름·연락처를 가립니다.
+        <em>기본 꺼짐 · 인쇄에는 안 나옴</em></span>
+      <button type="button" class="dph-yes" id="deck-privacy-yes">가림 모드 켜기</button>
+      <button type="button" class="dph-no" id="deck-privacy-no" aria-label="이 안내 닫기">닫기</button>
+    </div>
     <div class="deck-chips" id="deck-chips" role="group" aria-label="영역 점프"></div>
     <div class="deck-tools">
       <button type="button" class="deck-home" id="deck-home" aria-label="메인 화면으로">🏠 메인</button>
@@ -1282,7 +1289,7 @@
 
 <footer class="app-legal no-print" id="app-legal">
   <div class="al-brand">
-    <b>보장분석 라이프 리포트 <em data-app-version>v7.5.3</em></b>
+    <b>보장분석 라이프 리포트 <em data-app-version>v7.5.4</em></b>
     <span>상담 보조 도구 · 실제 지급 여부와 금액은 가입 상품의 약관·증권이 기준입니다</span>
   </div>
   <div class="al-links">

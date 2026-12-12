@@ -4709,6 +4709,36 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
   #deck .sl-inner{box-shadow:none !important;background:#fff !important;}
 }
 
+/* ---------- v7.5.4 — 고객 화면 첫 진입 가림 모드 제안 ----------
+   가림 모드 기본값은 OFF 그대로 두고, 고객 화면(덱)을 처음 열 때만 상단에 한 줄로 제안합니다.
+   닫으면 다시 뜨지 않고(localStorage), 켜면 바로 가림 모드가 적용됩니다. 인쇄에는 나오지 않습니다. */
+.deck-privacy-hint{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:0 2px 6px;padding:8px 10px;border-radius:12px;
+  background:rgba(255,212,122,.12);border:1px solid rgba(255,212,122,.45);
+  color:#f4e6c8;font-size:11px;font-weight:700;line-height:1.35;letter-spacing:-0.01em;
+}
+.deck-privacy-hint[hidden]{display:none !important;}
+.deck-privacy-hint .dph-ico{font-size:13px;line-height:1;}
+.deck-privacy-hint .dph-text{flex:1 1 150px;min-width:0;}
+.deck-privacy-hint .dph-text em{display:block;font-style:normal;font-weight:600;font-size:10px;color:#cfe0f2;margin-top:2px;}
+.deck-privacy-hint button{
+  flex:0 0 auto;border-radius:999px;font-family:inherit;font-weight:800;letter-spacing:-0.01em;
+}
+.deck-privacy-hint .dph-yes{
+  background:#ffd47a;border:1px solid #ffd47a;color:#3d2a05;font-size:11px;padding:7px 12px;min-height:36px;
+}
+.deck-privacy-hint .dph-no{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);color:#c8d9ea;
+  font-size:11px;padding:7px 10px;min-height:36px;
+}
+@media (max-width:640px){
+  .deck-privacy-hint{gap:6px 8px;padding:8px 9px;}
+  .deck-privacy-hint .dph-text{flex:1 1 150px;}
+  .deck-privacy-hint .dph-yes{margin-left:auto;}
+  .deck-privacy-hint .dph-yes,.deck-privacy-hint .dph-no{min-height:40px;}
+}
+
 /* ---------- v7.5.3 — 상단 헤더 터치 타깃 ----------
    모바일에서 상단 바의 가이드·메인·상담자/고객 화면 전환·계정·요금 배지가 20~29px이라
    손가락으로 누르기 어려웠습니다. 40px 이상으로 올리고(가로는 그대로) 세로 여백만 늘립니다. */
@@ -4724,3 +4754,26 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 
 /* 확인 모달의 기본 버튼은 삭제(빨강)가 아니라 진행(네이비) — 가림 모드·설계사용 PDF 확인 */
 #ask-modal .modal-ok{background:var(--navy-800);border-color:var(--navy-800);color:#fff;}
+
+/* =========================================================
+   v7.5.4 — 인쇄 고대비 · .no-print
+   v7.5.3까지 @media print 는 "배경만" 흰색으로 바꿨고 글자색은 다크 테마 값(#c9d6e4 계열)을
+   그대로 두었습니다. 브라우저는 배경 그래픽을 기본으로 인쇄하지 않으므로 흰 종이 위에
+   옅은 글자가 찍혀 대비가 1.4:1까지 떨어졌습니다(백지처럼 출력).
+   v7.5.4는 인쇄에서 (1) 배경을 흰색·그림자 제거로 고정하고 (2) 글자를 #111827 / #334155
+   계열로 고정합니다. 화면(screen) 표시는 그대로입니다.
+   · .no-print — 인쇄에서 숨길 컨트롤(입력 마법사·버튼·메모 입력 등)에 붙이는 클래스.
+     지금까지 HTML에만 붙어 있고 CSS 규칙이 없어 실제로는 숨겨지지 않았습니다. */
+@media print{
+  html,body{background:#fff !important;}
+  body,body *{background-image:none !important;box-shadow:none !important;text-shadow:none !important;}
+  body,body *{color:#111827 !important;}
+  /* 색면(배경색)은 걷어냅니다 — 어두운 블록 위 흰 글자가 인쇄에서 검게 눌어붙지 않게.
+     단 색 자체가 뜻을 갖는 작은 표식(i — 범례·게이지 바)은 남깁니다. */
+  body *:not(i){background-color:transparent !important;}
+  .sl-head p,.sl-src,.st-sub,.st-label,.pri-sub,.pri-sum,.cover-lead,.cover-meta dt,
+  .score-copy p,.dist-legend li,.venn-note,.claim-card p,.tl-item span,.app-foot,
+  .note-box,.sl-donut-sub,.cg-label,.cg-score,.cover-foot{color:#334155 !important;}
+  svg text{fill:#111827 !important;}
+  .no-print{display:none !important;}
+}
