@@ -244,7 +244,7 @@
           <div class="live-list">${objs.map((o) => `<div class="live-li"><i></i><span><b>${o.q}</b> — ${o.a} <span style="color:#5b7a74;">(${o.ev})</span></span></div>`).join('')}</div></div>`;
       }
     }
-    h += `<div class="live-note">다음 단계로 넘어가기 전 확인 — <b>${name}님이 "${row.item.name}이 비어 있다"는 것을 자기 말로 확인했는가.</b></div>`;
+    h += `<div class="live-note">다음 단계로 넘어가기 전 확인 — <b>${name}님이 "${(window.BojangModel && BojangModel.josa ? BojangModel.josa(row.item.name, '이가') : row.item.name + '이')} 비어 있다"는 것을 자기 말로 확인했는가.</b></div>`;
     return h;
   }
 
@@ -260,7 +260,7 @@
 
   function judgeLike(m, row, e) {
     const g = row.gaps[0];
-    const base = `${m.client.name}님 ${row.item.name}은 지금 기준의 ${row.pct}%입니다.`;
+    const base = `${m.client.name}님 ${(window.BojangModel && BojangModel.josa ? BojangModel.josa(row.item.name, '은는') : row.item.name + '은')} 지금 기준의 ${row.pct}%입니다.`;
     return g ? `${base} 먼저 확인할 한 칸은 ${g.label} ${won(g.need)}만원입니다.` : `${base} 금액은 기준선 위이니 지급 조건(코드·횟수)을 확인하겠습니다.`;
   }
 

@@ -211,6 +211,9 @@
   function renderClientFields() {
     $('#client-name').value = state.client.name === '홍길동' ? '' : state.client.name;
     $('#client-name').placeholder = '홍길동';
+    /* v7.5.2 — '850312-1'·'19850312' 같은 입력도 YYYY-MM-DD로 맞춰 넣습니다(type=date는 다른 형식을 버립니다) */
+    const nb = BojangModel.normalizeBirth ? BojangModel.normalizeBirth(state.client.birth) : state.client.birth;
+    if (nb && nb !== state.client.birth) state.client.birth = nb;
     $('#client-birth').value = state.client.birth || '';
     $('#consultant').value = state.client.consultant || '';
     updateBirthNote();
@@ -350,7 +353,7 @@
         <div class="vd-head"><span class="vd-tag">심사 판정</span><strong>${j.label}</strong></div>
         <p class="vd-main">${j.headline}</p>
         <p class="vd-advice">${j.advice}</p>
-        ${j.reasons.length ? `<div class="vd-reasons">${j.reasons.map((r) => `<span>${r}</span>`).join('')}</div>` : '<div class="vd-reasons"><span>체크된 항목 없음 — 표준체 우선</span></div>'}
+        ${j.reasons.length ? `<div class="vd-reasons">${j.reasons.map((r) => `<span>${r}</span>`).join('')}</div>` : '<div class="vd-reasons"><span>체크된 항목 없음 — 실제 인수는 심사·청약서로 확인</span></div>'}
       `;
     }
   }
@@ -1423,7 +1426,7 @@
     if (state.silson === '1' || state.silson === '2') out.push({ t: '실손 1·2세대 — 기본 의료비 축이 넓어 구조적으로 유리합니다.', internal: false });
     if (state.silson === '5') out.push({ t: '실손 5세대 — 비중증 비급여 축소를 감점에 반영했습니다.', internal: true });
     if (state.flags.renew) out.push({ t: '갱신형 중심 — 갱신 시점 보험료 리스크를 감점에 반영했습니다.', internal: true });
-    if (m.first) out.push({ t: `${m.first.item.rank}순위 ${m.first.item.name}이 ${m.first.pct}%로 가장 크게 비어 있습니다.`, internal: true });
+    if (m.first) out.push({ t: `${m.first.item.rank}순위 ${BojangModel.josa(m.first.item.name, '이가')} ${m.first.pct}%로 가장 크게 비어 있습니다.`, internal: true });
     return out;
   }
 
@@ -1453,7 +1456,7 @@
         return `${i + 1}) ${label}`;
       }).join(' · ')}`);
     } else L.push('· 지금 구조는 충분합니다 — 금액 배분만 점검');
-    if (m.client.ageDay) L.push(`· 보험나이 ${m.client.insuranceAge}세 · 상령일 ${m.client.ageDay.label} (D-${m.client.ageDay.days})`);
+    if (m.client.ageDay) L.push(`· 보험나이 ${m.client.insuranceAge != null ? m.client.insuranceAge + '세' : '미계산'} · 상령일 ${m.client.ageDay.label} (D-${m.client.ageDay.days})`);
     L.push('· 증권 확인 — 담보명·1회한 여부·유사암 제외 문구');
     L.push(`· 후속 상담 약속일 — ${state.followUp || defaultFollowUp()}`);
     const contact = [b.name, b.phone].filter(Boolean).join(' · ');
@@ -1500,7 +1503,7 @@
     L.push(`[${m.client.name}님 보장분석 요약]`);
     L.push(`${state.age}대 ${state.gender} · 직업 ${state.job}급 · 실손 ${SILSON_LABEL[state.silson]}`);
     L.push(`종합 보장등급 ${m.letter} · ${m.score}점 (${m.grade.label})`);
-    if (m.client.ageDay) L.push(`보험나이 ${m.client.insuranceAge}세 · 상령일 ${m.client.ageDay.label} (D-${m.client.ageDay.days})`);
+    if (m.client.ageDay) L.push(`보험나이 ${m.client.insuranceAge != null ? m.client.insuranceAge + '세' : '미계산'} · 상령일 ${m.client.ageDay.label} (D-${m.client.ageDay.days})`);
     L.push('');
     L.push('■ 5대 담보 진단');
     m.rows.forEach(({ item, r, label, summary }) => L.push(`${item.rank}. ${item.name} — ${label} (${summary})`));
@@ -1716,9 +1719,15 @@
     persistHistory(next);
     state.history = next; renderHistory();
     toast(window.BojangPlan && window.BojangPlan.unlocked() ? '저장했습니다 (베타 · 최대 30건)' : '무료 체험 · 고객 1명을 저장했습니다 (Pro는 30명)');
-      /* v5.8 — 로그인 + 서버 연결 상태면 클라우드(consultations, 없으면 clients)로도 올립니다 */
+      /* v5.8 — 로그인 + 서버 연결 상태면 클라우드(consultations, 없으면 clients)로도 올립니다
+         v7.5.2 — 기본값은 전송 안 함. '클라우드로도 저장'을 체크한 경우에만 보냅니다. */
       if (window.BojangBackend && window.BojangBackend.isLive && window.BojangBackend.isLive()
           && window.BojangBackend.hasSession && window.BojangBackend.hasSession()) {
+        if (!cloudPushOn()) {
+          toast('이 기기에만 저장했습니다 — 클라우드로도 저장하려면 저장 버튼 아래 칸을 체크하세요');
+          syncCloudConsent();
+          return;
+        }
         const B = window.BojangBackend;
         const push = B.syncConsultation ? B.syncConsultation(entry) : B.syncClient(entry);
         push.then((r) => {
@@ -1737,14 +1746,32 @@
     return !!(B && B.isLive && B.isLive() && B.hasSession && B.hasSession());
   }
 
+  /* v7.5.2 — 클라우드 전송은 기본값 OFF.
+     저장 화면의 '클라우드로도 저장'을 사용자가 직접 체크한 경우에만 서버로 보냅니다.
+     (대상: 서울 리전 Supabase · 항목: 이름·나이·성별·보험료·담보 스냅샷 · 주민번호·사진 없음) */
+  const CLOUD_PUSH_KEY = 'bojang.cloud.push.v1';
+  function cloudPushOn() {
+    try { return localStorage.getItem(CLOUD_PUSH_KEY) === '1'; } catch (e) { return false; }
+  }
+  function syncCloudConsent() {
+    const ready = cloudReady();
+    const row = $('#cloud-consent-row'), note = $('#cloud-consent-note'), cb = $('#cloud-consent');
+    if (row) row.hidden = !ready;
+    if (note) note.hidden = !ready;
+    if (cb) cb.checked = ready && cloudPushOn();
+  }
+
   function updateCloudBadge(table) {
     const list = $$('.cloud-state');
     if (!list.length) return;
     const t = table || (window.BojangBackend && window.BojangBackend.cloudTable ? window.BojangBackend.cloudTable() : '');
     const text = cloudReady()
-      ? (t === 'clients' ? '기기 + 클라우드(서울) 저장 · 이름·보험료·담보 스냅샷' : '기기 + 클라우드(서울) 저장 · 이름·보험료·담보 스냅샷')
+      ? (cloudPushOn()
+        ? '클라우드(서울 리전) 저장 켜짐 · 이름·보험료·담보 스냅샷(주민번호·사진 없음) · 이력에서 지우면 클라우드 사본도 삭제'
+        : '이 기기에만 저장 · 클라우드 저장은 꺼져 있습니다(저장 화면에서 체크)')
       : '이 기기에만 저장 (로그인하면 클라우드 동기화)';
     list.forEach((el) => { el.textContent = text; el.dataset.tone = cloudReady() ? 'ok' : 'mute'; });
+    syncCloudConsent();
   }
 
   /* 서버에서 온 상담을 로컬 목록에 합칩니다 — 로컬에 이미 있는 id 는 로컬 것을 유지 */
@@ -1821,11 +1848,22 @@
     });
     $$('[data-del]', host).forEach((b) => {
       b.addEventListener('click', () => {
-        const next = state.history.filter((x) => x.id !== b.dataset.del);
+        const id = b.dataset.del;
+        const hit = state.history.find((x) => x.id === id) || {};
+        const next = state.history.filter((x) => x.id !== id);
         persistHistory(next);
         state.history = next;
         renderHistory(); renderHome();
-        toast('삭제했습니다');
+        /* v7.5.2 — 클라우드 저장을 켜 두었다면 서버 사본도 함께 지웁니다(지우지 못하면 숨기지 않고 알립니다) */
+        const B = window.BojangBackend;
+        if (cloudReady() && (cloudPushOn() || hit.cloud) && B.deleteConsultation) {
+          toast('이 기기에서 지웠습니다 · 클라우드 사본도 지우는 중…');
+          B.deleteConsultation(id).then((r) => {
+            toast(r && r.ok ? '클라우드 사본도 지웠습니다' : '이 기기에서만 지웠습니다 — 클라우드 사본은 지우지 못했습니다(로그인·연결 확인)');
+          }).catch(() => toast('이 기기에서만 지웠습니다 — 클라우드 사본은 지우지 못했습니다'));
+        } else {
+          toast(hit.cloud ? '이 기기 목록에서 지웠습니다 (클라우드 저장이 꺼져 있어 서버 사본은 그대로입니다)' : '삭제했습니다');
+        }
       });
     });
   }
@@ -2205,7 +2243,7 @@
     if (meta.client && typeof meta.client === 'object') {
       const c = meta.client;
       if (c.name) state.client.name = String(c.name).replace(/\s+/g, '').slice(0, 12);
-      if (c.birth) state.client.birth = String(c.birth).slice(0, 10);
+      if (c.birth) state.client.birth = BojangModel.normalizeBirth ? BojangModel.normalizeBirth(c.birth) : String(c.birth).slice(0, 10);
       if (c.gender === '남' || c.gender === '여') state.gender = c.gender;
       if (c.ageBand && ['20', '30', '40', '50', '60', '70'].indexOf(String(c.ageBand)) >= 0) {
         state.age = String(c.ageBand); state.ageAuto = true;
@@ -3173,9 +3211,9 @@
         ['1. 수집·이용 항목', '① 이 기기 저장(IndexedDB): 상담 이력 — 고객명(선택)·생년월일(선택)·연령대·성별·직업급수·실손 세대·월 보험료·담보 금액·계약 목록·고지 체크·상담 라벨·점수. ② 이 기기 저장(localStorage): 화면 설정(보기 모드·가이드 확인 여부·큰 글씨)과 입력 중인 상담 1건. ③ 클라우드(로그인해 동기화를 켰을 때만): 이메일, 상담 스냅샷 — 고객명·연령대·성별·직업급수·실손 세대·월 보험료·담보 금액·계약 목록·고지 체크·상담 라벨·점수 — 와 브랜드 설정(상호·담당자·연락처·로고)이 Supabase(서울 리전)에 저장됩니다. 생년월일과 상령일은 이 기기에만 남기고 서버 스냅샷에는 보내지 않습니다. 로그인하지 않으면 이 기기 저장만 사용합니다.'],
         ['2. 사진 촬영 — 앱·자체 서버에 저장하지 않음', '카메라로 찍은 보장분석표 사진은 이 앱과 자체 Supabase DB에 저장하지 않습니다(서버 저장 0건). 촬영본은 화면 메모리에서 전처리해 인식에 쓰고, localStorage·IndexedDB 어디에도 남기지 않습니다.'],
         ['3. AI 사진 인식 — 공급자별 전송 경로', '사진에서 담보 숫자를 자동으로 읽을 때에만 다음 경로로 이미지가 전송됩니다: ① 이 브라우저 → ② 자체 서버(Supabase Edge Function · parse-coverage-vision) → ③ 외부 AI. ②는 이미지를 DB·스토리지에 저장하지 않고 메모리에서만 처리하며 응답 후 즉시 참조를 해제합니다. ③은 공급자별로 다릅니다. · OpenAI 경로(단일 모델): 모델 1개로 고정되어 오류 시 자동 대체하지 않고 실패를 알립니다. · Gemini 경로(최대 4개 모델 후보): 모델 오류·요청 제한이 나면 사용자 지정 Gemini → gemini-3.8-flash → gemini-4-hydrogen → gemini-flash-latest 순으로 최대 4개 후보를 재시도합니다. 전송된 이미지의 공급자 측 보관·삭제는 해당 API 개인정보·남용방지 정책을 따르며, 앱이 공급자 측 즉시 삭제를 보증하지는 않습니다. 인식 결과 텍스트만 화면에 표시하고, 사진 인식을 쓰지 않으면 어떤 이미지도 외부로 나가지 않습니다.'],
-        ['4. 보관 위치와 기간', '① 상담 이력은 이 기기의 IndexedDB에, 입력 중인 상담 1건은 localStorage에 보관되고 이용자가 삭제할 때까지 남습니다. ② 클라우드 동기화를 켜면 상담 스냅샷이 Supabase(서울 리전)에 저장되며, 이용자가 상담을 삭제하거나 계정을 정리할 때까지 보관합니다. ③ PDF·JSON 파일은 이용자 기기에서 만들어지고, 서비스가 따로 보관하지 않습니다.'],
+        ['4. 보관 위치와 기간', '① 상담 이력은 이 기기의 IndexedDB에, 입력 중인 상담 1건은 localStorage에 보관되고 이용자가 삭제할 때까지 남습니다. ② ‘클라우드로도 저장’을 체크한 경우에만 상담 스냅샷이 Supabase(서울 리전)에 저장되며(기본 꺼짐), 목록의 × 로 상담을 지우면 클라우드 사본도 함께 삭제를 시도하고 결과를 화면에 알립니다. ③ 사진 AI 인식은 촬영 전 동의를 체크한 경우에만 1회 전송되고, 자체 서버·앱에 저장하지 않습니다. ④ PDF·JSON 파일은 이용자 기기에서 만들어지고, 서비스가 따로 보관하지 않습니다.'],
         ['5. 제3자 제공·처리위탁', '개인정보를 제3자에게 판매·제공하지 않습니다. 다만 서비스 운영을 위해 Supabase(서울 리전 · 로그인·상담 동기화 데이터 저장)와 외부 AI API(Google Gemini 등 · 사진 인식 시에만 해당)에 처리를 위탁합니다. AI 공급자 측 이미지 보관은 해당 공급자의 API 정책(남용 감시 목적의 제한 기간 보관 포함)을 따릅니다. 법령에 따라 수사기관이 요구하는 경우는 예외로 합니다.'],
-        ['6. 이용자의 권리', '이용자는 언제든지 ① 상담 이력 삭제(목록의 × 버튼), ② 클라우드 기록 삭제·로그아웃, ③ 브라우저 데이터 삭제로 기기 저장값을 지울 수 있습니다. 삭제한 자료는 복구되지 않습니다.'],
+        ['6. 이용자의 권리', '이용자는 언제든지 ① 상담 이력 삭제(목록의 × 버튼 — 클라우드 저장을 켠 경우 서버 사본도 함께 삭제), ② 클라우드 저장 끄기(저장 화면 체크 해제)·로그아웃, ③ 브라우저 데이터 삭제로 기기 저장값을 지울 수 있습니다. 삭제한 자료는 복구되지 않습니다.'],
         ['7. 안전성 확보 조치', '① 모든 서버 통신은 HTTPS로 암호화합니다. ② 클라우드 데이터는 계정 단위 접근 제어(RLS)로 분리합니다. ③ 공식 배포처가 아닌 도메인에서 열린 복제본은 서버 호출을 차단하고, 보안 가드가 없거나 판정할 수 없는 실행 환경(파일로 직접 열기·호스트 없음·가드 미탑재)에서는 외부 요청을 0건으로 막는 fail-closed로 동작합니다. ④ 발급 PDF에는 발급 단위 식별 워터마크(ID-XXXX)가 들어가 유출 경로를 추적할 수 있습니다. ⑤ 스마트키 기기 잠금을 쓰면 상담 화면에 PIN·생체 잠금이 걸리고, 등록 기기(최대 2대)와 세션 정보만 서버에 저장됩니다(기기 개인키·사진은 서버에 저장하지 않음).'],
         ['8. 문의', '개인정보 관련 문의는 브랜드 설정에 입력한 담당 설계사 연락처로 받습니다.']
       ]
@@ -3203,18 +3241,18 @@
       title: '자체 서버 저장',
       where: 'Supabase · 서울 · 로그인 시',
       items: [
-        '동기화를 켠 경우에만 상담 스냅샷 저장(이름·연령대·성별·보험료·담보·계약·고지 체크 — 생년월일·상령일은 서버로 보내지 않음)',
+        '클라우드로도 저장을 체크한 경우에만 상담 스냅샷 저장(기본 꺼짐 · 이름·연령대·성별·보험료·담보·계약·고지 체크 — 생년월일·상령일은 서버로 보내지 않음)',
         'HTTPS 암호화 · 계정 단위 접근 제어(RLS)',
         '사진·기기 개인키는 저장하지 않음'
       ],
-      keep: '보관: 상담 삭제·계정 정리 시까지'
+      keep: '보관: 이용자가 상담을 삭제할 때까지 · 삭제: 목록 × (클라우드 사본도 함께 삭제)'
     },
     {
       no: '3',
       title: '사진 AI 인식 (2단 전송)',
       where: '브라우저 → 자체 Edge Function → 외부 AI',
       items: [
-        '사진을 AI로 읽을 때만: 브라우저 → Supabase Edge Function(parse-coverage-vision) → 외부 AI (OpenAI 경로 = 단일 모델 / Gemini 경로 = 최대 4개 모델 후보)',
+        '사진을 AI로 읽는 데 동의하고 다시 촬영했을 때만(기본 꺼짐): 브라우저 → Supabase Edge Function(parse-coverage-vision) → 외부 AI (OpenAI 경로 = 단일 모델 / Gemini 경로 = 최대 4개 모델 후보)',
         'Edge Function은 사진을 DB·스토리지에 저장하지 않고 메모리에서만 처리(응답 후 참조 해제)',
         'OpenAI 경로(단일 모델) · Gemini 경로(최대 4개 모델 후보, 오류 시 순차 재시도) — 공급자별 분리 표기 · 전송 이미지 보관은 공급자 API 정책을 따름'
       ],
@@ -3599,6 +3637,18 @@
     window.addEventListener('bojang:cloud', (e) => { ingestCloud(e.detail, { silent: true }); });
     if (cloudReady()) setTimeout(() => syncHistoryFromCloud({ silent: true }), 900);
     $('#btn-save').addEventListener('click', saveConsult);
+    /* v7.5.2 — 클라우드 저장 동의(기본 꺼짐) */
+    const cloudCb = $('#cloud-consent');
+    if (cloudCb) {
+      cloudCb.addEventListener('change', () => {
+        try { localStorage.setItem(CLOUD_PUSH_KEY, cloudCb.checked ? '1' : '0'); } catch (e) { }
+        updateCloudBadge();
+        toast(cloudCb.checked
+          ? '클라우드 저장을 켰습니다 — 저장할 때 서울 리전 서버로 이름·보험료·담보 스냅샷이 전송됩니다(주민번호·사진 없음)'
+          : '클라우드 저장을 껐습니다 — 이제 이 기기에만 저장합니다');
+      });
+    }
+    syncCloudConsent();
     $('#btn-reset').addEventListener('click', () => { $('#reset-modal').hidden = false; });
     $('#rm-cancel').addEventListener('click', () => { $('#reset-modal').hidden = true; });
     $('#reset-modal').addEventListener('click', (e) => { if (e.target.id === 'reset-modal') $('#reset-modal').hidden = true; });

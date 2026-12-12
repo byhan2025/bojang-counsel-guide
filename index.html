@@ -341,13 +341,19 @@
     <div class="intro-card cap-intro no-print">
       <div class="intro-eyebrow">CAPTURE · VOLATILE</div>
       <h2>찍고, 읽고, <br>바로 지웁니다</h2>
-      <p>앨범에서 고르는 방식이 아니라 카메라가 바로 열립니다. 사진은 기기·자체 서버에 저장되지 않으며, AI 인식 실행 시에만 외부 AI API로 전송됩니다. <b>공급자별 경로</b> — OpenAI 경로(단일 모델): 모델 1개로 고정, 오류 시 자동 대체 없음. Gemini 경로(최대 4개 모델 후보): 오류·요청 제한 시 최대 4개 모델 후보로 재시도.</p>
+      <p>앨범에서 고르는 방식이 아니라 카메라가 바로 열립니다. 사진은 기기·자체 서버에 저장되지 않으며, 촬영 화면의 동의를 체크한 경우에만 외부 AI API로 전송됩니다(기본 꺼짐 — 체크하지 않으면 전송 0건). <b>공급자별 경로</b> — OpenAI 경로(단일 모델): 모델 1개로 고정, 오류 시 자동 대체 없음. Gemini 경로(최대 4개 모델 후보): 오류·요청 제한 시 최대 4개 모델 후보로 재시도.</p>
     </div>
 
     <div class="sec-notice" id="cap-notice" role="note">
       <span class="sn-tag">촬영 전 확인</span>
-      <p>이름·주민등록번호 등 민감정보는 가리고 담보표만 촬영해 주세요. 촬영된 사진은 기기와 자체 Supabase DB에 저장되지 않고 브라우저 메모리에서 즉시 파기됩니다. 전송 경로는 공급자별로 다릅니다 — <b>OpenAI 경로(단일 모델)</b>은 모델 1개로 고정, <b>Gemini 경로(최대 4개 모델 후보)</b>는 오류·요청 제한 시 최대 4개 모델 후보로 재시도합니다. 전송된 이미지는 해당 공급자 API 정책이 적용됩니다.</p>
+      <p>이름·주민등록번호 등 민감정보는 가리고 담보표만 촬영해 주세요. 촬영된 사진은 기기와 자체 Supabase DB에 저장되지 않고 브라우저 메모리에서 즉시 파기됩니다. <b>외부 AI로 보내는 항목은 촬영본 이미지 1장(파일명 포함)뿐</b>이고, 아래 동의를 체크한 경우에만 전송합니다. 전송 경로는 공급자별로 다릅니다 — <b>OpenAI 경로(단일 모델)</b>은 모델 1개로 고정, <b>Gemini 경로(최대 4개 모델 후보)</b>는 오류·요청 제한 시 최대 4개 모델 후보로 재시도합니다. 전송된 이미지는 해당 공급자 API 보관 정책이 적용됩니다.</p>
     </div>
+
+    <label class="cap-consent" id="cap-ai-consent-row" for="cap-ai-consent">
+      <input type="checkbox" id="cap-ai-consent">
+      <span><b>사진을 외부 AI로 보내 담보표를 자동 인식하는 데 동의합니다</b>
+        <em>대상 — 자체 서버(Supabase Edge Function)를 거쳐 OpenAI 또는 Google Gemini · 항목 — 촬영본 이미지 1장과 파일명 · 보관/삭제 — 자체 서버·앱에 저장하지 않고 전송 후 메모리에서 즉시 파기, 공급자는 각사 API 정책 적용. 체크하지 않으면 사진을 외부로 보내지 않습니다(자동 인식 없이 수기 입력).</em></span>
+    </label>
 
     <div class="cap-actions">
       <label class="cap-btn primary" for="cap-file">
@@ -712,6 +718,11 @@
           <input type="text" id="cust-label" placeholder="상담 라벨 (예: 김OO / 40대 여)" maxlength="24" aria-label="상담 라벨">
           <button class="btn-save" id="btn-save" type="button">상담 저장</button>
         </div>
+        <label class="cloud-consent" id="cloud-consent-row" hidden>
+          <input type="checkbox" id="cloud-consent">
+          <span>클라우드로도 저장 <em>대상 — 서울 리전 Supabase(이 앱의 자체 서버) · 항목 — 이름·나이·성별·보험료·담보·고지 체크 스냅샷(주민번호·사진 없음) · 보관/삭제 — 상담 이력의 × 로 지우면 클라우드 사본도 함께 삭제</em></span>
+        </label>
+        <p class="field-note" id="cloud-consent-note" hidden>로그인하고 위 칸을 체크한 경우에만 서버로 전송합니다. 체크하지 않으면 이 기기에만 저장합니다.</p>
       </div>
 
       <p class="disclaimer disclaimer-official" id="ai-disclaimer"><b>본 자료는 상담 이해를 돕기 위한 보조 자료이며, 보험회사의 공식 심사·보장 판단·보험금 지급 결정을 대신하지 않습니다.</b></p>

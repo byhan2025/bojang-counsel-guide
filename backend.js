@@ -1076,6 +1076,34 @@
     renderAuthMode();
   }
 
+  /* =========================================================
+     v7.5.2 — 클라우드 상담 사본 삭제
+     · 상담 이력의 × 를 누르면 서버 사본도 함께 지웁니다.
+     · PostgREST DELETE 는 RLS 로 걸러져도 204를 돌려줄 수 있어,
+       지운 뒤 다시 조회해 '정밀로 사라졌는지' 확인합니다.
+     ========================================================= */
+  async function deleteConsultation(localId) {
+    if (!isLive() || !hasSession() || !localId) return { ok: false, reason: 'offline' };
+    const uid = user() && user().id;
+    if (!uid) return { ok: false, reason: 'auth-required' };
+    const token = await authToken();
+    if (!token) return { ok: false, reason: 'auth-required' };
+    const owner = 'user_id=eq.' + encodeURIComponent(uid);
+    const tryDelete = async (table, filter) => {
+      const del = await request('/rest/v1/' + table + '?' + filter, { method: 'DELETE', token, headers: { Prefer: 'return=minimal' } });
+      if (!del.ok) return false;
+      const chk = await selectRows(table, 'select=id&' + filter + '&limit=1');
+      return !!(chk.ok && chk.rows.length === 0);
+    };
+    if (await tryDelete(CONSULT_TABLE, owner + '&local_id=eq.' + encodeURIComponent(localId))) {
+      return { ok: true, table: CONSULT_TABLE };
+    }
+    /* consultations 테이블이 없는 프로젝트는 clients.payload.local_id 로 지웁니다 */
+    const filter2 = owner + '&payload->>local_id=eq.' + encodeURIComponent(localId);
+    const ok2 = await tryDelete('clients', filter2);
+    return ok2 ? { ok: true, table: 'clients' } : { ok: false, reason: 'rest' };
+  }
+
   function openAccount(tab) {
     ensureModal();
     if (tab === 'signup' || tab === 'signin') authMode = tab;
@@ -1119,7 +1147,7 @@
     signUp, signIn, signOut, refreshSession, refreshEntitlements,
     selectRows, insertRow, upsertRows, patchRow,
     syncClient, pushBrandSettings, pullBrandSettings,
-    syncConsultation, pullConsultations, cloudTable, consultUuid,
+    syncConsultation, pullConsultations, cloudTable, consultUuid, deleteConsultation,
     parseCoverageVision, subscribe,
     openAccount, closeAccount, render,
     BETA_NOTICE, LIVE_NOTICE, AUTH_REQUIRED, PRICE, CFG_KEY, SESSION_KEY,

@@ -4682,8 +4682,43 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
   font-size:13px;font-weight:800;color:var(--navy-700);font-variant-numeric:tabular-nums;}
 .pii-note{margin:9px 0 0;font-size:11px;line-height:1.55;color:var(--ink-2);}
 
+/* ---------- v7.5.2 — 외부 AI 전송 동의 · 클라우드 저장 동의 (기본 꺼짐) ---------- */
+.cap-consent,.cloud-consent{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:12px 13px;border-radius:13px;border:1px solid #cfe4de;background:#f3faf8;
+  font-size:11.5px;line-height:1.55;color:#14513c;font-weight:700;cursor:pointer;
+}
+.cap-consent{margin:0 0 11px;}
+.cloud-consent{margin-top:9px;}
+.cap-consent[hidden],.cloud-consent[hidden]{display:none;}
+.cap-consent input,.cloud-consent input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#0e7a63;}
+.cap-consent b,.cloud-consent b{display:block;font-weight:800;}
+.cap-consent em,.cloud-consent em{display:block;font-style:normal;font-weight:600;font-size:10.8px;line-height:1.55;color:#3c6a5c;margin-top:3px;}
+@media (max-width:420px){
+  .cap-consent,.cloud-consent{font-size:11px;padding:11px;}
+}
+
+/* ---------- v7.5.2 — 모바일(390px) 덱 터치 타깃·가로 넘침 ---------- */
+@media (max-width:640px){
+  .deck-chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .deck-chips::-webkit-scrollbar{display:none;}
+  .deck-chips button{min-height:40px;min-width:40px;padding:9px 12px;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;}
+  .deck-tools{gap:8px;flex-wrap:wrap;}
+  .deck-filter,.deck-advisor,.deck-home,.deck-senior{min-height:40px;padding:9px 12px;font-size:11px;display:inline-flex;align-items:center;}
+  .legal-tab{min-height:40px;}
+  .al-links button{min-height:40px;padding:8px 12px;}
+  .deck-bar button{min-height:40px;}
+  .deck-arrows button{min-width:44px;min-height:44px;}
+  .bb-link{min-height:40px;display:inline-flex;align-items:center;padding:9px 12px;font-size:11px;}
+  .bfc-btn{min-height:44px;}
+  /* 27장 갱신형 타임라йн — 5칸을 가로 스크롤 대신 두 줄로 접어 넘침 0 */
+  .timeline{flex-wrap:wrap;overflow-x:visible;padding-bottom:0;}
+  .tl-item{flex:1 1 calc(50% - 5px);min-width:0;padding:10px 9px;}
+  .tl-item span{font-size:10px;}
+}
+
 </style>
-<!-- build 6c481a99afd6 · protected=true -->
+<!-- build c359ece862b5 · protected=true -->
 </head>
 <body>
 
@@ -5008,13 +5043,19 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
     <div class="intro-card cap-intro no-print">
       <div class="intro-eyebrow">CAPTURE · VOLATILE</div>
       <h2>찍고, 읽고, <br>바로 지웁니다</h2>
-      <p>앨범에서 고르는 방식이 아니라 카메라가 바로 열립니다. 사진은 기기·자체 서버에 저장되지 않으며, AI 인식 실행 시에만 외부 AI API로 전송됩니다. <b>공급자별 경로</b> — OpenAI 경로(단일 모델): 모델 1개로 고정, 오류 시 자동 대체 없음. Gemini 경로(최대 4개 모델 후보): 오류·요청 제한 시 최대 4개 모델 후보로 재시도.</p>
+      <p>앨범에서 고르는 방식이 아니라 카메라가 바로 열립니다. 사진은 기기·자체 서버에 저장되지 않으며, 촬영 화면의 동의를 체크한 경우에만 외부 AI API로 전송됩니다(기본 꺼짐 — 체크하지 않으면 전송 0건). <b>공급자별 경로</b> — OpenAI 경로(단일 모델): 모델 1개로 고정, 오류 시 자동 대체 없음. Gemini 경로(최대 4개 모델 후보): 오류·요청 제한 시 최대 4개 모델 후보로 재시도.</p>
     </div>
 
     <div class="sec-notice" id="cap-notice" role="note">
       <span class="sn-tag">촬영 전 확인</span>
-      <p>이름·주민등록번호 등 민감정보는 가리고 담보표만 촬영해 주세요. 촬영된 사진은 기기와 자체 Supabase DB에 저장되지 않고 브라우저 메모리에서 즉시 파기됩니다. 전송 경로는 공급자별로 다릅니다 — <b>OpenAI 경로(단일 모델)</b>은 모델 1개로 고정, <b>Gemini 경로(최대 4개 모델 후보)</b>는 오류·요청 제한 시 최대 4개 모델 후보로 재시도합니다. 전송된 이미지는 해당 공급자 API 정책이 적용됩니다.</p>
+      <p>이름·주민등록번호 등 민감정보는 가리고 담보표만 촬영해 주세요. 촬영된 사진은 기기와 자체 Supabase DB에 저장되지 않고 브라우저 메모리에서 즉시 파기됩니다. <b>외부 AI로 보내는 항목은 촬영본 이미지 1장(파일명 포함)뿐</b>이고, 아래 동의를 체크한 경우에만 전송합니다. 전송 경로는 공급자별로 다릅니다 — <b>OpenAI 경로(단일 모델)</b>은 모델 1개로 고정, <b>Gemini 경로(최대 4개 모델 후보)</b>는 오류·요청 제한 시 최대 4개 모델 후보로 재시도합니다. 전송된 이미지는 해당 공급자 API 보관 정책이 적용됩니다.</p>
     </div>
+
+    <label class="cap-consent" id="cap-ai-consent-row" for="cap-ai-consent">
+      <input type="checkbox" id="cap-ai-consent">
+      <span><b>사진을 외부 AI로 보내 담보표를 자동 인식하는 데 동의합니다</b>
+        <em>대상 — 자체 서버(Supabase Edge Function)를 거쳐 OpenAI 또는 Google Gemini · 항목 — 촬영본 이미지 1장과 파일명 · 보관/삭제 — 자체 서버·앱에 저장하지 않고 전송 후 메모리에서 즉시 파기, 공급자는 각사 API 정책 적용. 체크하지 않으면 사진을 외부로 보내지 않습니다(자동 인식 없이 수기 입력).</em></span>
+    </label>
 
     <div class="cap-actions">
       <label class="cap-btn primary" for="cap-file">
@@ -5379,6 +5420,11 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
           <input type="text" id="cust-label" placeholder="상담 라벨 (예: 김OO / 40대 여)" maxlength="24" aria-label="상담 라벨">
           <button class="btn-save" id="btn-save" type="button">상담 저장</button>
         </div>
+        <label class="cloud-consent" id="cloud-consent-row" hidden>
+          <input type="checkbox" id="cloud-consent">
+          <span>클라우드로도 저장 <em>대상 — 서울 리전 Supabase(이 앱의 자체 서버) · 항목 — 이름·나이·성별·보험료·담보·고지 체크 스냅샷(주민번호·사진 없음) · 보관/삭제 — 상담 이력의 × 로 지우면 클라우드 사본도 함께 삭제</em></span>
+        </label>
+        <p class="field-note" id="cloud-consent-note" hidden>로그인하고 위 칸을 체크한 경우에만 서버로 전송합니다. 체크하지 않으면 이 기기에만 저장합니다.</p>
       </div>
 
       <p class="disclaimer disclaimer-official" id="ai-disclaimer"><b>본 자료는 상담 이해를 돕기 위한 보조 자료이며, 보험회사의 공식 심사·보장 판단·보험금 지급 결정을 대신하지 않습니다.</b></p>
@@ -5940,7 +5986,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 (function (root) {
   'use strict';
 
-  const APP_VERSION = 'v7.5.1';
+  const APP_VERSION = 'v7.5.2';
   const APP_VERSION_NUM = APP_VERSION.replace(/^v/, '');
   const APP_VERSION_MONTH = '2026.12';
   const APP_TAGLINE = '고객 맞춤형 보장 점검 · 리모델링 상담 가이드';
@@ -6101,6 +6147,24 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
     return h >>> 0;
   }
 
+  const INSTALL_KEY = 'bojang.installId.v1';
+  function installId() {
+    try {
+      let v = localStorage.getItem(INSTALL_KEY);
+      if (!v) {
+        const rand = (root.crypto && root.crypto.getRandomValues)
+          ? Array.from(root.crypto.getRandomValues(new Uint8Array(6))).map((x) => x.toString(16).padStart(2, '0')).join('')
+          : Math.random().toString(36).slice(2, 10);
+        v = 'i' + rand;
+        localStorage.setItem(INSTALL_KEY, v);
+      }
+      return v;
+    } catch (e) {
+
+      return 's' + Math.random().toString(36).slice(2, 10);
+    }
+  }
+
   function identity() {
     const bits = [];
     try {
@@ -6112,7 +6176,10 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
       const email = acct && acct.email ? acct.email : '';
       if (email) bits.push(email);
     } catch (e) {   }
-    if (!bits.filter(Boolean).length) bits.push('bojang-guide', 'beta');
+
+    const hasEmail = bits.some((x) => String(x || '').indexOf('@') > 0);
+    if (!hasEmail) bits.push(installId());
+    if (!bits.filter(Boolean).length) bits.push('bojang-guide');
     return bits.filter(Boolean).join('|');
   }
 
@@ -7569,6 +7636,7 @@ const CARE_PROOF_DOCS = [
     surgery: '건보공단 「2025 주요수술 통계연보」(2026.8.31, 2025년 진료분·비급여 제외)',
     ltc: '건보공단 「2025 노인장기요양보험 통계연보」(2026.6.30)',
     special: '건보공단 중증질환 산정특례 리플릿(2026.6)',
+    specialRare: '보건복지부 고시(제5조·별표 4의2, 2026-12-01 시행) — 희귀·중증난치질환 산정특례 본인부담률 7%',
     cap: '건보공단 2026년 본인부담상한액 공고(2026.1.6, 진료일 2026.1.1~12.31)',
     hiraBrain: '심평원 「뇌혈관질환 진료 현황」(2023.9 발표, 2018~2022년 진료분)',
     silson: '금융위원회 보도자료(2026.5.6) · 5세대 실손 판매·전환 안내'
@@ -7640,7 +7708,7 @@ const CARE_PROOF_DOCS = [
 
     { id: 's1', area: '제도', label: '암 산정특례 본인부담률', value: '5%', src: SRC.special, scope: '등록일부터 5년', limit: '급여 항목만' },
     { id: 's2', area: '제도', label: '뇌혈관·심장 산정특례', value: '5%', src: SRC.special, scope: '입원 수술 최대 30일', limit: '등록 불필요·기간 제한' },
-    { id: 's3', area: '제도', label: '희귀·중증난치 산정특례', value: '10%', src: SRC.special, scope: '5년', limit: '' },
+    { id: 's3', area: '제도', label: '희귀·중증난치 산정특례', value: '7%', src: SRC.specialRare, scope: '5년 · 2026-12-01 시행', limit: '급여 항목만(10% → 7% 하향)' },
     { id: 's4', area: '제도', label: '중증치매 산정특례', value: '10%', src: SRC.special, scope: '5년(연 60일)', limit: '' },
     { id: 's5', area: '제도', label: '본인부담상한액 1분위', value: '90만원', src: SRC.cap, scope: '2026년 · 요양병원 120일 이하', limit: '비급여 제외' },
     { id: 's6', area: '제도', label: '본인부담상한액 4~5분위', value: '173만원', src: SRC.cap, scope: '2026년', limit: '' },
@@ -9463,6 +9531,15 @@ const PLAN_FRONT = {
     return 'C';
   }
 
+  const JOSA_PAIR = { '이가': ['이', '가'], '은는': ['은', '는'], '을를': ['을', '를'], '과와': ['과', '와'] };
+  function josa(word, pair) {
+    const p = JOSA_PAIR[pair] || JOSA_PAIR['이가'];
+    const s = String(word == null ? '' : word).trim();
+    const code = s ? s.charCodeAt(s.length - 1) : 0;
+    if (code < 0xac00 || code > 0xd7a3) return s + p[1];
+    return s + ((code - 0xac00) % 28 ? p[0] : p[1]);
+  }
+
   function parseDate(s) {
     if (!s) return null;
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
@@ -9481,17 +9558,37 @@ const PLAN_FRONT = {
   }
 
   function insuranceAge(birth, ref) {
-    const b = parseDate(birth);
+    const b = parseDate(normalizeBirth(birth));
     if (!b) return null;
     const m = Math.max(0, monthsBetween(b, ref || new Date()));
     return Math.floor(m / 12) + (m % 12 >= 6 ? 1 : 0);
   }
 
+  function normalizeBirth(v) {
+    const s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const d = s.replace(/\D/g, '');
+    if (d.length === 8) return `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
+    if (d.length >= 7) {
+      const g = Number(d[6]);
+      const century = (g === 3 || g === 4 || g === 7 || g === 8) ? 2000 : (g === 9 || g === 0) ? 1800 : 1900;
+      return `${century + Number(d.slice(0, 2))}-${d.slice(2, 4)}-${d.slice(4, 6)}`;
+    }
+    if (d.length === 6) {
+      const yy = Number(d.slice(0, 2));
+      const nowYy = new Date().getFullYear() % 100;
+      return `${(yy <= nowYy ? 2000 : 1900) + yy}-${d.slice(2, 4)}-${d.slice(4, 6)}`;
+    }
+    return '';
+  }
+
   function nextAgeDay(birth, ref) {
-    const b = parseDate(birth);
+    const birthNorm = normalizeBirth(birth);
+    const b = parseDate(birthNorm);
     if (!b) return null;
 
-    const raw = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(birth));
+    const raw = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(birthNorm));
     const bm = raw ? Number(raw[2]) - 1 : b.getMonth();
     const bd = raw ? Number(raw[3]) : b.getDate();
     const now = ref || new Date();
@@ -9507,11 +9604,11 @@ const PLAN_FRONT = {
     if (target < today) target = mk(today.getFullYear() + 1);
     const days = Math.round((target - today) / 86400000);
     const fmt = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
-    return { date: target, label: fmt, days, insuranceAgeBefore: insuranceAge(birth, new Date(target.getTime() - 86400000)), insuranceAgeAfter: insuranceAge(birth, target) };
+    return { date: target, label: fmt, days, insuranceAgeBefore: insuranceAge(birthNorm, new Date(target.getTime() - 86400000)), insuranceAgeAfter: insuranceAge(birthNorm, target) };
   }
 
   function ageBandFromBirth(birth, ref) {
-    const a = insuranceAge(birth, ref);
+    const a = insuranceAge(normalizeBirth(birth), ref);
     if (a == null) return null;
     const band = Math.max(20, Math.min(70, Math.floor(a / 10) * 10));
     return String(band);
@@ -9655,9 +9752,10 @@ const PLAN_FRONT = {
       headline = '1년 재검사·5년 7일 치료·5년 30일 투약은 일반심사 문항입니다';
       advice = '간편심사 3·2·5·3·5·5는 이 세 문항을 묻지 않습니다. 가장 비컵 상품은 3·2·5이므로 3·5·5를 먼저 권하지 않습니다. 다만 보험료가 1.2~2배이므로 일반심사 재심사 가능성도함께 확인합니다.';
     } else {
-      code = 'standard'; label = '표준체 권장 — 입력 기준 고지 대상 없음'; tone = 'ok';
-      headline = '입력된 항목 기준으로는 고지 대상이 없습니다';
-      advice = '이 판정은 입력한 항목 기준입니다. 청약서 5문항(3개월 투약·상시복용, 5년 30일 투약, 10대 질병 포함)을 고객과 직접 대조한 뒤 서면으로 기재하세요. 간편심사는 보험료가 1.2~2배입니다.';
+
+      code = 'standard'; label = '특이 고지 항목 없음(입력 기준)'; tone = 'ok';
+      headline = '입력한 항목 기준으로는 특이 고지 항목이 없습니다 — 실제 인수 여부는 보험사 심사·청약서 기준입니다';
+      advice = '이 화면은 인수 여부를 판정하지 않습니다. 청약서 5문항(3개월 투약·상시복용, 5년 30일 투약, 10대 질병 포함)을 고객과 직접 대조한 뒤 서면으로 기재하고, 실제 인수 조건은 보험사 심사 결과로 확인하세요. 간편심사는 보험료가 1.2~2배입니다.';
     }
     const checked = reasons.length;
     return { code, label, tone, headline, advice, reasons, items: d, checked, matrix, majorChecked };
@@ -9937,7 +10035,7 @@ const PLAN_FRONT = {
     const custom = customAll(state);
     const customByArea = {};
     CUSTOM_KEYS.forEach((k) => { customByArea[k] = customList(state, k); });
-    const birth = (state.client && state.client.birth) || '';
+    const birth = normalizeBirth((state.client && state.client.birth) || '');
     const ageDay = nextAgeDay(birth);
     const cancerRow = rows.find((x) => x.item.key === 'cancer');
     const brainRow = rows.find((x) => x.item.key === 'brain');
@@ -10239,7 +10337,7 @@ const PLAN_FRONT = {
   root.BojangModel = {
     won, clamp, evalItem, summaryOf, weights, computeScore, gradeLetter,
     clampAmounts,
-    parseDate, insuranceAge, nextAgeDay, ageBandFromBirth,
+    parseDate, insuranceAge, nextAgeDay, ageBandFromBirth, normalizeBirth, josa,
     partRows, counts, checkpoints, steps, full, oneLine, LEVEL_LABEL,
     FAMILY_KEYS, FAMILY_NOTE, familyList, familyNotes, disclosureJudge, contractStats, MATURITY,
     TREAT_SUBS, NEURO_SUBS, TREAT_MIN, TREAT_MAX, NEURO_MIN, NEURO_MAX,
@@ -10290,8 +10388,18 @@ const PLAN_FRONT = {
     return r ? Math.max(0, Math.min(1, Number(r.r && r.r.fill) || 0)) : 0;
   };
   function anyDisc(st) {
+
     const d = (st && st.disc) || {};
-    return !!(d.hospitalization || d.surgery || d.medication || d.outpatient || d.exam);
+    if (Object.keys(d).some((k) => !!d[k])) return true;
+
+    const BK = root.BojangModel;
+    if (BK && typeof BK.disclosureJudge === 'function') {
+      try {
+        const j = BK.disclosureJudge(st);
+        return !!(j && j.checked > 0);
+      } catch (e) {   }
+    }
+    return false;
   }
   function premiumShare(st) {
 
@@ -12442,6 +12550,19 @@ const PLAN_FRONT = {
   }
   const LEVEL_LABEL = { enough: '충분', check: '점검', short: '보완 후보', none: '미가입' };
 
+  const JOSA_PAIR = { '이가': ['이', '가'], '은는': ['은', '는'], '을를': ['을', '를'], '과와': ['과', '와'], '으로로': ['으로', '로'] };
+  function josa(word, pair) {
+    const p = JOSA_PAIR[pair] || JOSA_PAIR['이가'];
+    const s = String(word || '').trim();
+    const ch = s ? s[s.length - 1] : '';
+    const code = ch.charCodeAt(0);
+    const isHangul = code >= 0xac00 && code <= 0xd7a3;
+    if (!isHangul) return s + p[1];
+    const jong = (code - 0xac00) % 28;
+    if (pair === '으로로') return s + (jong === 0 || jong === 8 ? '로' : '으로');
+    return s + (jong ? p[0] : p[1]);
+  }
+
   const TREAT_SHORT = { surgery: '암수술', drug: '항암약물', radio: '항암방사선', icu: '중환자실', extra: '비급여' };
 
   const statById = (id) => STATS.find((s) => s.id === id);
@@ -12716,7 +12837,7 @@ const PLAN_FRONT = {
     if (sim.val <= 0) out.push('유사암 담보가 없어 갑상선암·기타피부암처럼 유사암으로 분류되는 진단은 지급되지 않습니다.');
     if (t.val < t.rec) {
       const miss = (t.subs || []).filter((x) => x.val <= 0).map((x) => x.label);
-      out.push(`암 주요치료비 5종은 ${subHave(t)}종·${won(effVal(t))}만원이고, ${miss.slice(0, 2).join('·') || '일부 항목'}이 비어 있습니다.`);
+      out.push(`암 주요치료비 5종은 ${subHave(t)}종·${won(effVal(t))}만원이고, ${josa(miss.slice(0, 2).join('·') || '일부 항목', '이가')} 비어 있습니다.`);
     }
     if (!m.state.cov.cancer.recur) out.push('재진단·전이 담보가 없어 완치 후 재발했을 때 다시 받을 금액이 없습니다.');
 
@@ -12799,7 +12920,7 @@ const PLAN_FRONT = {
       out.push(c.premDelta <= 0 ? '추가 부담 없이 배분만 바꾼 안입니다. 기존 핵심 담보는 그대로 두었습니다.' : `늘어나는 부담은 월 ${won(c.premDelta)}만원이고, 이 부분은 고객님이 선택하실 수 있습니다.`);
     } else {
       out.push('아직 조정안이 입력되지 않아 현재 보장을 그대로 기준으로 계산했습니다.');
-      if (m.first) out.push(`${m.first.item.name}을(를) 권장선까지 채우면 같은 보험료에서 종합 점수 ${v.beforeScore}→${v.afterScore}점, 5대 평균 ${v.avgBefore}→${v.avgAfter}%가 됩니다(시뮬레이션).`);
+      if (m.first) out.push(`${josa(m.first.item.name, '을를')} 권장선까지 채우면 같은 보험료에서 종합 점수 ${v.beforeScore}→${v.afterScore}점, 5대 평균 ${v.avgBefore}→${v.avgAfter}%가 됩니다(시뮬레이션).`);
       out.push('리모델링 비교기에서 계약별 유지·감액·정리와 보강 금액을 입력하시면 이 페이지가 실제 Before/After 표로 바뀝니다.');
     }
     if (m.state.silson === '1' || m.state.silson === '2') out.push(`실손은 ${m.state.silson}세대라 선택형 할인 특약과 5세대 전환을 같은 표에 놓고 비교했습니다. 보험료를 아끼는 결정과 보장이 좋아지는 결정은 다릅니다.`);
@@ -12812,7 +12933,7 @@ const PLAN_FRONT = {
     else out.push('갱신형 담보 비중이 크지 않아 보험료가 상대적으로 안정적입니다. 대신 만기 이후 보장 공백을 함께 설계해야 합니다.');
     if (csn.shortMaturityCount) out.push(`만기 80·90세 계약이 ${csn.shortMaturityCount}건이라 80세 이후 보장이 먼저 끊깁니다. 이 구간은 간병·요양 담보로 따로 준비하는 것이 좋습니다.`);
     if (csn.paidUpCount) out.push(`이미 납입이 끝난 계약 ${csn.paidUpCount}건은 보험료 부담 없이 보장만 남아 있으니 해지하지 않고 유지합니다.`);
-    if (m.client.ageDay) out.push(`보험나이가 바뀌는 ${ageLabel(m)}(${ageD(m)}) 전에 금액을 결정하면 같은 보장을 조금 더 낮은 보험료로 잡을 수 있습니다.`);
+    if (m.client.ageDay) out.push(`보험나이가 바뀌는 ${ageMasked(m) ? '날(가림 모드)' : `${ageLabel(m)}(${ageD(m)})`} 전에 금액을 결정하면 같은 보장을 조금 더 낮은 보험료로 잡을 수 있습니다.`);
     return out.join(' ');
   }
 
@@ -12830,7 +12951,7 @@ const PLAN_FRONT = {
   function clientBar(s, m, y) {
     const cells = [
       ['고객명', m.client.name],
-      ['생년월일', m.client.birth ? `${m.client.birth} (보험나이 ${m.client.insuranceAge}세)` : `연령대 ${m.state.age}대`],
+      ['생년월일', m.client.birth ? `${m.client.birth}${m.client.insuranceAge != null ? ` (보험나이 ${m.client.insuranceAge}세)` : ''}` : `연령대 ${m.state.age}대`],
       ['상담일', m.dateLabel || '-'],
       ['담당자', m.client.consultant]
     ];
@@ -13267,6 +13388,15 @@ const PLAN_FRONT = {
 
       const rows = m.rows.map((r) => {
         const p = PK(r, r.item.parts[0].key);
+
+        if (r.item.key === 'care') {
+          const dP = PK(r, 'daily'), nP = PK(r, 'nDaily');
+          return [`${r.item.rank}. ${r.item.name}`,
+            { text: `일반 ${won(dP.val)} · 요양 ${nP.val ? won(nP.val) : '없음'}`, weight: 600 },
+            { text: `일반 ${won(dP.rec)} · 요양 ${won(nP.rec)}`, color: C.muted },
+            { text: r.label, badge: r.level, align: 'center' },
+            { text: r.gaps.length ? `+${won(r.gaps.reduce((a, g) => a + g.need, 0))}만원` : '—', color: r.gaps.length ? C.red : C.muted, weight: 700 }];
+        }
         const dxCore = p.type === 'dxset' && p.dx ? p.dx.core : null;
         const cur = p.type === 'amount' ? `${won(p.val)}만원`
           : p.type === 'dxset' ? (dxCore ? `${won(dxCore.val)}만원` : '—')
@@ -13475,7 +13605,7 @@ const PLAN_FRONT = {
         { label: '종합 보장등급', value: m.letter, sub: `${m.score}점 · ${m.grade.label}`, color: C.blue },
         { label: '진단비·치료비·수술비 합계', value: `${won(m.totalSum)}만원`, sub: `암 ${won(dxb.cancerDx)} · 치료 ${won(dxb.treat)} · 뇌·심장 ${won(dxb.neuroDx + dxb.neuroTreat)} · 수술 ${won(dxb.surgery)}`, color: C.navy },
         { label: '월 보험료', value: `${won(m.premium)}만원`, sub: `연 ${won(m.annual)}만원 · 예산 가정 ${pg.recPct}%`, color: C.navy },
-        { label: '연 보험료 대비 진단비', value: m.ratio ? `${m.ratio.toFixed(1)}배` : '—', sub: '12배 이상이면 균형', color: m.ratio && m.ratio < 12 ? C.orange : C.mint }
+        { label: '연 보험료 대비 진단비', value: m.ratio ? `${m.ratio.toFixed(1)}배` : '—', sub: '12배 이상이면 균형(자체 기준)', color: m.ratio && m.ratio < 12 ? C.orange : C.mint }
       ];
       statTiles(s, kx, y, kw, kpis, { cols: 2, h: 62 });
 
@@ -13497,7 +13627,7 @@ const PLAN_FRONT = {
       y += 178;
       y = s.sectionHead(s.ML, y, s.CW, '01', '핵심 진단 3가지', '이 세 문장이 상담의 뼈대입니다');
       const diag = [];
-      if (m.thinnest) diag.push({ t: `${m.thinnest.item.rank}순위 ${m.thinnest.item.name}이 충족도 ${m.thinnest.pct}%로 가장 얇습니다`, d: `${m.thinnest.label} · ${m.thinnest.summary}${m.thinnest.gaps.length ? ` — ${m.thinnest.gaps[0].label} 기준 ${won(m.thinnest.gaps[0].need)}만원 부족` : ''}`, tone: 'gap' });
+      if (m.thinnest) diag.push({ t: `${m.thinnest.item.rank}순위 ${josa(m.thinnest.item.name, '이가')} 충족도 ${m.thinnest.pct}%로 가장 얇습니다`, d: `${m.thinnest.label} · ${m.thinnest.summary}${m.thinnest.gaps.length ? ` — ${m.thinnest.gaps[0].label} 기준 ${won(m.thinnest.gaps[0].need)}만원 부족` : ''}`, tone: 'gap' });
       diag.push({ t: `보완이 필요한 항목 ${m.needList.length}개`, d: m.needList.length ? m.needList.map((x) => `${x.item.name}(${x.pct}%)`).join(' · ') : '없음 — 금액 조정 단계로 넘어갑니다', tone: 'need' });
       diag.push({ t: m.state.silson === 'none' ? '실손 공백 — 의료비 기본축이 비어 있습니다' : `실손 ${m.state.silson === '5' ? '5' : m.state.silson}세대 · 갱신형 ${m.state.flags.renew ? '중심' : '없음'}`, d: m.state.silson === 'none' ? '진단비보다 실손을 먼저 세워야 합니다.' : (m.state.silson === '1' || m.state.silson === '2' ? '2026년 11월 선택형 할인 특약·5세대 전환 두 갈래를 같은 표에 놓고 비교합니다.' : '구조와 한도를 확인하고 유지 여부를 판단합니다.'), tone: m.state.silson === 'none' ? 'gap' : 'info' });
       const dw = (s.CW - 16) / 3;
@@ -13596,7 +13726,7 @@ const PLAN_FRONT = {
     P.push(function (s) {
       let y = H(s, 4, '보장 밸런스 그래프', '네 개의 축으로 나누어 보면 어디가 얇은지 바로 보입니다. 축은 상담 보조용 자체 산식입니다.');
       const axesSets = [
-        { t: '① 5대 핵심 우선순위', a: m.rows.map((r) => ({ label: r.item.name, value: r.r.fill })) },
+        { t: '① 5대 핵심 우선순위', note: '5대 담보를 같은 눈금으로 놓고 가장 얇은 곳부터 봅니다.', a: m.rows.map((r) => ({ label: r.item.name, value: r.r.fill })) },
         { t: '② 진단비 축', note: '진단비가 얇으면 치료 중 소득 공백을 메우지 못합니다.', a: [PK(m.rows[0], 'general'), PK(m.rows[0], 'similar'), PK(m.rows[0], 'treatment'), PK(m.rows[1], 'dx'), PK(m.rows[2], 'dx')].map((p, i) => ({ label: ['일반암', '유사암', '치료비', '뇌', '심장'][i], value: p.fill })) },
         { t: '③ 의료비·수술·입원', note: '수술·치료비는 진단비와 별도 계약입니다.', a: [PK(m.rows[3], 'disease15'), PK(m.rows[3], 'diseaseNdae'), PK(m.rows[3], 'diseaseNonPay'), PK(m.rows[1], 'treat'), PK(m.rows[2], 'treat')].map((p, i) => ({ label: ['질병1~5종', 'N대', '비급여', '뇌치료3종', '심장치료3종'][i], value: p.fill })) },
         { t: '④ 간병·노후·기타', note: '노후에 가장 오래 나가는 돈이 이 축입니다.', a: [PK(m.rows[4], 'daily').fill, PK(m.rows[4], 'family').fill, PK(m.rows[4], 'ltc').fill, m.state.silson === 'none' ? 0 : 1, m.state.cov.cancer.recur ? 1 : 0].map((v, i) => ({ label: ['간병일당', '가족간병', '장기요양', '실손', '재진단'][i], value: v })) }
@@ -13610,7 +13740,7 @@ const PLAN_FRONT = {
         const avg = set.a.reduce((acc, a) => acc + a.value, 0) / set.a.length;
         const weak = set.a.slice().sort((p, q) => p.value - q.value)[0];
         s.text(`평균 충족도 ${Math.round(avg * 100)}%`, x + 10, cy + ch - 30, { size: 6.4, weight: 800, color: avg >= 0.9 ? C.mint : avg >= 0.5 ? C.orange : C.red });
-        s.text(`${weak.label} ${Math.round(weak.value * 100)}% — ${set.note}`, x + 10, cy + ch - 19, { size: 5.8, weight: 500, color: C.ink2 });
+        s.text(`${weak.label} ${Math.round(weak.value * 100)}% — ${set.note || '이 축의 가장 얇은 칸부터 확인합니다.'}`, x + 10, cy + ch - 19, { size: 5.8, weight: 500, color: C.ink2 });
       });
       y += ch * 2 + 16;
       y = s.sectionHead(s.ML, y, s.CW, '01', '우선 점검 5개 항목', '이 중 세 개만 채워도 체감이 달라집니다');
@@ -14235,7 +14365,7 @@ const PLAN_FRONT = {
         case 'ltc': return `이 고객 장기요양 ${st.cov.care.ltc ? '보유' : '없음'}`;
         case 'basis': return `이 고객 지급 기준 ${({ time: '시간 기준', money: '금액 기준', unknown: '미확인' })[st.cov.care.basis] || '미확인'}`;
         case 'radio': { const p = partK('cancer', 'treatment'); const d = (p.subs || []).find((x) => x.key === 'radio'); return `이 고객 방사선 ${d && subEff(d) ? fund(subEff(d)) : '0원'}`; }
-        case 'disc': return `이 고객 고지 판정 ${m.disclosure.tone === 'ok' ? '대상 없음' : '확인 필요'}`;
+        case 'disc': return `이 고객 고지 항목 ${m.disclosure.tone === 'ok' ? '입력 기준 특이 항목 없음' : '확인 필요'}`;
         case 'wait': return '이 고객 계약일 확인 — 90일 면책 D-day';
         case 'timebar': return '이 고객 청구 이력 확인 — 3년 이내';
         case 'silson': return `이 고객 실손 ${st.silson === 'none' ? '없음' : st.silson + '세대'}`;
@@ -14324,7 +14454,7 @@ const PLAN_FRONT = {
       const f = plan.first;
       const items = [
         ['보험나이', m.client.insuranceAge != null ? `${m.client.insuranceAge}세` : `${m.state.age}대`],
-        ['상령일', ageLabel(m)],
+        ['상령일', ageOnly(m)],
         ['월 보험료', fund(m.premium)],
         ['먼저 확인', f ? `${f.name} ${f.pct}%` : '유지 점검']
       ];
@@ -14473,7 +14603,7 @@ const PLAN_FRONT = {
         ['고객명', m.client.name],
         ['생년월일', ageMasked(m) ? '****-**-**' : (m.client.birth || '미입력')],
         ['보험나이', m.client.insuranceAge != null ? `${m.client.insuranceAge}세` : `${m.state.age}대 (입력값)`],
-        ['상령일', m.client.ageDay ? `${ageLabel(m)} · ${ageD(m)}` : '생년월일 입력 시 계산'],
+        ['상령일', m.client.ageDay ? ageCell(m) : '생년월일 입력 시 계산'],
         ['성별 · 직업', `${m.state.gender} · ${m.state.job}급`],
         ['실손', m.state.silson === 'none' ? '없음' : `${m.state.silson}세대`],
         ['월 보험료', `${fund(m.premium)} (연 ${fund(m.annual)})`],
@@ -14505,7 +14635,7 @@ const PLAN_FRONT = {
       const cw3 = (s.CW - 16) / 3;
       const risk3 = [
         { t: '① 먼저 볼 곳', d: plan.first ? `${plan.first.name} ${plan.first.pct}% · ${plan.first.touch.code}` : '전 항목 기준선 이상', c: C.blue },
-        { t: '② 시급한 조건', d: m.client.ageDay ? `상령일 ${ageD(m)}` : '생년월일 미입력', c: C.orange },
+        { t: '② 시급한 조건', d: m.client.ageDay ? `상령일 ${ageShort(m)}` : '생년월일 미입력', c: C.orange },
         { t: '③ 결정 방식', d: (m.state.flags || {}).savings ? '적립·갱신 비중 큼 → 보험료 반론 먼저' : (m.state.silson === '1' || m.state.silson === '2' ? '실손 전환이 첫 질문' : '범위·금액 확인부터'), c: C.mint }
       ];
       risk3.forEach((r, i) => {
@@ -14526,7 +14656,7 @@ const PLAN_FRONT = {
       s.rect(ddx, y, half, 50, { fill: m.disclosure.tone === 'ok' ? C.mintSoft : m.disclosure.tone === 'gap' ? C.redSoft : C.orangeSoft, r: 5, stroke: C.line });
       s.text('고지 판정 (3개월·1년·5년)', ddx + 10, y + 7, { size: 6.2, weight: 700, color: C.muted });
       s.text(m.disclosure.label, ddx + 10, y + 16, { size: 9.2, weight: 800, color: m.disclosure.tone === 'ok' ? C.mint : m.disclosure.tone === 'gap' ? C.red : C.orange });
-      s.para(m.disclosure.reasons.length ? m.disclosure.reasons.join(' · ') : '체크된 항목 없음 — 표준체 우선', ddx + 10, y + 29, half - 20, { size: 5.6, color: C.ink2, lh: 1.3 });
+      s.para(m.disclosure.reasons.length ? m.disclosure.reasons.join(' · ') : '체크된 항목 없음 — 실제 인수는 심사·청약서로 확인', ddx + 10, y + 29, half - 20, { size: 5.6, color: C.ink2, lh: 1.3 });
       y += 60;
 
       y = lead(s, y, '보유 계약');
@@ -15029,7 +15159,7 @@ const PLAN_FRONT = {
       s.text(dj.label, s.ML + 10, y + 14, { size: 9.6, weight: 800, color: djCol });
       s.text(dj.headline, s.ML + 160, y + 8, { size: 6.2, weight: 700, color: C.navy });
       s.para(dj.advice, s.ML + 160, y + 18, s.CW - 170, { size: 5.6, color: C.ink2, lh: 1.3 });
-      s.text(dj.reasons.length ? `체크: ${dj.reasons.join(' · ')}` : '체크된 항목 없음 — 표준체 우선', s.ML + 10, y + 38, { size: 5.4, weight: 600, color: C.muted });
+      s.text(dj.reasons.length ? `체크: ${dj.reasons.join(' · ')}` : '체크된 항목 없음 — 실제 인수는 심사·청약서로 확인', s.ML + 10, y + 38, { size: 5.4, weight: 600, color: C.muted });
       y += 58;
       y = blockTitle(s, y, '현장에서 자주 틀리는 5가지', '출처: 금융감독원 간편보험 소비자 유의사항(2024.6.13)');
       DISCLOSURE_MISTAKES.forEach((d, i) => {
@@ -15101,7 +15231,7 @@ const PLAN_FRONT = {
       y += 4;
       y = blockTitle(s, y, '기한과 감액 — 숫자로 확인', null);
       y = s.table(s.ML, y, s.CW, ['구분', '기준', '이 고객 확인'], [
-        ['일반암 면책', '가입 후 90일 (계약일 + 90일)', m.client.ageDay ? `계약일 확인 필요 · 상령일 ${ageD(m)}` : '계약일 입력 시 D-day 계산'],
+        ['일반암 면책', '가입 후 90일 (계약일 + 90일)', m.client.ageDay ? `계약일 확인 필요 · 상령일 ${ageShort(m)}` : '계약일 입력 시 D-day 계산'],
         ['1년 미만 감액', '진단비 50% 감액이 흔함', '증권에서 감액 조항 확인'],
         ['청구 소멸시효', '3년 (상법 제662조)', '진단·수술일부터 계산'],
         ['수술비 지급', '수술 1회당 정액 · 분류표 종수', `이 고객 1~5종 ${t5Range(m.state, 'disease15') || fund(m.state.cov.surgery.disease15)}`]
@@ -15150,7 +15280,7 @@ const PLAN_FRONT = {
         if (id === 'surgery-count') return `1~5종 ${t5Range(st, 'disease15') || fund(st.cov.surgery.disease15)}`;
         if (id === 'job-class') return `직업 ${st.job}급 · 상해 ${fund(st.cov.surgery.injury)}`;
         if (id === 'switch5') return `실손 ${st.silson === 'none' ? '없음' : st.silson + '세대'}`;
-        if (id === 'disclose') return m.disclosure.tone === 'ok' ? '고지 대상 없음' : '고지 확인 필요';
+        if (id === 'disclose') return m.disclosure.tone === 'ok' ? '특이 항목 없음' : '고지 항목 확인';
         if (id === 'timebar') return '청구 이력 확인';
         const amt = (key) => {
           const r = rowK(key);
@@ -15168,7 +15298,7 @@ const PLAN_FRONT = {
         if (id === 'surgery-rare') return `1~5종 ${t5Range(st, 'disease15') || fund(st.cov.surgery.disease15)}`;
         if (id === 'family-care') return `간병 ${fund(st.cov.care.daily)} · ${st.cov.care.family === 'yes' ? '가족 인정' : '가족 미확인'}`;
         if (id === 'ltc-cheap') return `장기요양 ${st.cov.care.ltc ? '보유' : '없음'}`;
-        if (id === 'later') return m.client.ageDay ? `상령일 ${ageD(m)}` : '상령일 미확인';
+        if (id === 'later') return m.client.ageDay ? `상령일 ${ageShort(m)}` : '상령일 미확인';
         return first ? `${first.name} ${first.pct}%` : '기준선 이상';
       }
       y = s.table(s.ML, y, s.CW, ['고객이 하는 말', '한 줄 대응', '붙일 근거', '이 고객'], rows, { widths: [112, 208, 78, 117], size: 5.8, rowH: 22, align: ['left', 'left', 'left', 'left'] });
@@ -15275,7 +15405,7 @@ const PLAN_FRONT = {
         ['D+30', dt('addDays', 30), '증권·청약서 정리 상태 확인, 청구 서류 안내'],
         ['3개월', dt('addMonths', 3), '가입 후 관리 — 고지 누락·특약 구성 확인'],
         ['1년', dt('addYears', 1), '연 1회 보장 점검 — 가족·부모님 보장으로 확장'],
-        ['상령일', m.client.ageDay ? ageLabel(m) : '생년월일 입력', m.client.ageDay ? `${ageD(m)} · 보험료 변동 안내` : '상령일 계산 대기']
+        ['상령일', m.client.ageDay ? ageOnly(m) : '생년월일 입력', m.client.ageDay ? (ageMasked(m) ? '가림 모드 · 보험료 변동 안내' : `${ageD(m)} · 보험료 변동 안내`) : '상령일 계산 대기']
       ];
       y = s.table(s.ML, y, s.CW, ['시점', '날짜', '할 일'], rows.map((r) => [
         { text: r[0], weight: 800, color: C.blue }, { text: r[1], weight: 600, color: C.ink2 }, r[2]
@@ -15723,8 +15853,8 @@ const PLAN_FRONT = {
       y = s.table(s.ML, y, s.CW, ['구분', '내용'], [
         ['재배치 재원', (m.state.flags || {}).savings ? '적립·중복 특약 확인 후 확정 (5p 워터폴)' : '입력값상 적립 플래그 없음 — 증권 확인'],
         ['부족분', need ? `${fund(need)} — 한 칸만 채우는 금액` : '금액은 기준선 이상'],
-        ['인수 조건', m.disclosure.tone === 'ok' ? '표준체 우선 — 고지 3개월 확인' : '간편심사 검토 — 고지 항목 확인'],
-        ['상령일', m.client.ageDay ? `${ageLabel(m)} ${ageD(m)} — 이전 가입이 유리` : '생년월일 입력 필요'],
+        ['인수 조건', m.disclosure.tone === 'ok' ? '입력 기준 특이 항목 없음 — 인수는 심사·청약서 기준' : '간편심사 검토 — 고지 항목 확인'],
+        ['상령일', m.client.ageDay ? `${ageCell(m)} — 이전 가입이 유리` : '생년월일 입력 필요'],
         ['갱신·만기', m.contracts.some((c) => c.renew) ? '갱신형 포함 — 갱신 시점 보험료 표 필요' : '비갱신 중심']
       ].map((r) => [{ text: r[0], weight: 700, color: C.navy }, r[1]]), { widths: [88, 427], size: 6.6, rowH: 23, align: ['left', 'left'] });
       y += 12;
@@ -15975,13 +16105,18 @@ const PLAN_FRONT = {
   function ageLabel(m) {
     const a = m && m.client && m.client.ageDay;
     if (!a) return '미입력';
-    return ageMasked(m) ? '가림(가림 모드)' : a.label;
+    return ageMasked(m) ? '가림' : a.label;
   }
   function ageD(m) {
     const a = m && m.client && m.client.ageDay;
     if (!a) return '';
     return ageMasked(m) ? 'D-가림' : `D-${a.days}`;
   }
+
+  function ageOnly(m) { return ageMasked(m) ? '가림 모드' : ageLabel(m); }
+  function ageText(m) { return ageMasked(m) ? '가림 모드' : `${ageLabel(m)} (${ageD(m)})`; }
+  function ageCell(m) { return ageMasked(m) ? '가림 모드' : `${ageLabel(m)} · ${ageD(m)}`; }
+  function ageShort(m) { return ageMasked(m) ? '가림 모드' : ageD(m); }
 
   function build(kind, state) {
 
@@ -16019,13 +16154,17 @@ const PLAN_FRONT = {
   const ageLabel = (m) => {
     const a = m && m.client && m.client.ageDay;
     if (!a) return '미입력';
-    return ageMasked(m) ? '가림(가림 모드)' : a.label;
+    return ageMasked(m) ? '가림' : a.label;
   };
   const ageD = (m) => {
     const a = m && m.client && m.client.ageDay;
     if (!a) return '';
     return ageMasked(m) ? 'D-가림' : `D-${a.days}`;
   };
+
+  const ageText = (m) => (ageMasked(m) ? '가림 모드' : `${ageLabel(m)} (${ageD(m)})`);
+
+  const consultantText = (m) => String((m && m.client && m.client.consultant) || '').replace(/^담당\s*/, '') || '컨설턴트';
   const TONE = { ok: '#0e9c86', need: '#d9821b', gap: '#d9382f', warn: '#d9821b', info: '#1264b0' };
   const LEVEL = { enough: '충분', check: '점검', short: '보완 후보', none: '미가입' };
 
@@ -16269,9 +16408,9 @@ const PLAN_FRONT = {
         </div>
         <dl class="cover-meta">
           <div><dt>고객</dt><dd>${esc(m.client.name)}${m.client.insuranceAge != null ? ` · 보험나이 ${m.client.insuranceAge}세` : ` · ${esc(m.state.age)}대`}</dd></div>
-          <div><dt>상령일</dt><dd>${m.client.ageDay ? `${ageLabel(m)} (${ageD(m)})` : '생년월일 미입력'}</dd></div>
+          <div><dt>상령일</dt><dd>${m.client.ageDay ? ageText(m) : '생년월일 미입력'}</dd></div>
           <div><dt>상담일</dt><dd>${esc(m.dateLabel || '-')}</dd></div>
-          <div><dt>담당</dt><dd>${esc(m.client.consultant)}</dd></div>
+          <div><dt>담당</dt><dd>${esc(consultantText(m))}</dd></div>
         </dl>
         ${root.BojangBrand && root.BojangBrand.contactLine(root.BojangBrand.get()) ? `<p class="cover-contact">${esc(root.BojangBrand.contactLine(root.BojangBrand.get()))}</p>` : ''}
         <div class="cover-values">
@@ -16310,7 +16449,7 @@ const PLAN_FRONT = {
       <div class="tile-grid three">
         ${statTile('진단비·치료비·수술비 합계', `${won(m.totalSum)}<em>만원</em>`)}
         ${statTile('월 보험료', `${won(m.premium)}<em>만원</em>`, `연 ${won(m.annual)}만원`)}
-        ${statTile('연 보험료 대비', m.ratio ? `${m.ratio.toFixed(1)}<em>배</em>` : '—', '12배 이상이면 균형', m.ratio && m.ratio < 12 ? 'warn' : 'ok')}
+        ${statTile('연 보험료 대비', m.ratio ? `${m.ratio.toFixed(1)}<em>배</em>` : '—', '12배 이상이면 균형(자체 기준)', m.ratio && m.ratio < 12 ? 'warn' : 'ok')}
       </div>`, {});
 
     /* ---------- 03 5대 우선순위 ---------- */
@@ -16486,7 +16625,7 @@ const PLAN_FRONT = {
       <div class="big-stat">
         <span class="bs-label">5년 상대생존율</span>
         <b class="bs-value">73.7<em>%</em></b>
-        <p class="bs-desc">진단받은 사람 10명 중 7명 이상이 5년 뒤에도 생존합니다. 그래서 치료비와 소득 공백이 오래 이어집니다.</p>
+        <p class="bs-desc">같은 나이·성별 일반인과 비교해 5년 생존 확률이 약 73.7% 수준이라는 뜻입니다(상대생존율). 그래서 치료비와 소득 공백이 오래 이어집니다.</p>
       </div>
       <div class="tile-grid two">
         ${statTile('사망원인 1위', '24.8<em>%</em>', '암 — 통계청 2024')}
@@ -16889,7 +17028,7 @@ const PLAN_FRONT = {
       <div class="timeline">
         ${[
           { t: '현재', d: m.client.insuranceAge != null ? `보험나이 ${m.client.insuranceAge}세` : `${m.state.age}대` },
-          { t: '상령일', d: m.client.ageDay ? `${ageLabel(m)} <br>${ageD(m)}` : '생년월일 입력 시' },
+          { t: '상령일', d: m.client.ageDay ? ageText(m) : '생년월일 입력 시' },
           { t: '갱신', d: '보험료 재산정 <br>인수 심사' },
           { t: '65세', d: '장기요양 <br>신청 가능' },
           { t: '만기', d: '보장 공백 <br>재가입 제한' }
@@ -17230,6 +17369,14 @@ const PLAN_FRONT = {
       clearTimeout(timer);
       if (!longFired && H && H.toast) H.toast('상담자 화면은 이 버튼을 0.8초 길게 누르세요');
     };
+    /* v7.5.2 — 키보드·보조기기 사용자: Enter/Space 로 상담자 화면을 엽니다(길게 누르기 불필요). */
+    adv.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        openLock();
+      }
+    });
+    adv.addEventListener('click', (e) => { if (!e.detail) openLock(); });
     adv.addEventListener('pointerdown', start);
     adv.addEventListener('pointerup', end);
     adv.addEventListener('pointerleave', () => clearTimeout(timer));
@@ -17288,11 +17435,16 @@ const PLAN_FRONT = {
     document.body.classList.remove('is-client');
   }
 
+  /* v7.5.2 — 가림 모드 ON/OFF 도 렌더 서명에 넣습니다.
+     그래야 고객 화면에서 가림 칩을 토글할 때 생년월일·상령일(D-day)이 즉시 다시 그려져 가려집니다. */
+  function privacyOn() {
+    try { return !!(root.BojangSmartKey && root.BojangSmartKey.privacy && root.BojangSmartKey.privacy.enabled()); } catch (e) { return false; }
+  }
   function signature(state) {
     return JSON.stringify({
       c: state.client, cov: state.cov, age: state.age, gender: state.gender, job: state.job,
       sil: state.silson, p: state.premium, f: state.flags, fam: state.family, disc: state.disc,
-      ct: state.contracts
+      ct: state.contracts, pv: privacyOn()
     });
   }
 
@@ -17302,7 +17454,11 @@ const PLAN_FRONT = {
     if (state.view !== 'client' && !built) return;
     if (state.view === 'client') {
       const sig = signature(state);
-      if (sig !== lastSig) { lastSig = sig; render(state); }
+      if (sig !== lastSig) {
+        const keep = cur;              /* v7.5.2 — 가림 모드 토글로 다시 그려도 보던 장을 유지 */
+        render(state);
+        if (keep) goTo(keep, true);
+      }
     } else if (built) {
       /* 상담자 화면에서 값을 바꾸면 다음 전환 때 다시 그립니다 */
       lastSig = '';
@@ -17557,7 +17713,7 @@ const PLAN_FRONT = {
           <div class="live-list">${objs.map((o) => `<div class="live-li"><i></i><span><b>${o.q}</b> — ${o.a} <span style="color:#5b7a74;">(${o.ev})</span></span></div>`).join('')}</div></div>`;
       }
     }
-    h += `<div class="live-note">다음 단계로 넘어가기 전 확인 — <b>${name}님이 "${row.item.name}이 비어 있다"는 것을 자기 말로 확인했는가.</b></div>`;
+    h += `<div class="live-note">다음 단계로 넘어가기 전 확인 — <b>${name}님이 "${(window.BojangModel && BojangModel.josa ? BojangModel.josa(row.item.name, '이가') : row.item.name + '이')} 비어 있다"는 것을 자기 말로 확인했는가.</b></div>`;
     return h;
   }
 
@@ -17573,7 +17729,7 @@ const PLAN_FRONT = {
 
   function judgeLike(m, row, e) {
     const g = row.gaps[0];
-    const base = `${m.client.name}님 ${row.item.name}은 지금 기준의 ${row.pct}%입니다.`;
+    const base = `${m.client.name}님 ${(window.BojangModel && BojangModel.josa ? BojangModel.josa(row.item.name, '은는') : row.item.name + '은')} 지금 기준의 ${row.pct}%입니다.`;
     return g ? `${base} 먼저 확인할 한 칸은 ${g.label} ${won(g.need)}만원입니다.` : `${base} 금액은 기준선 위이니 지급 조건(코드·횟수)을 확인하겠습니다.`;
   }
 
@@ -22257,6 +22413,28 @@ const PLAN_FRONT = {
     renderAuthMode();
   }
 
+  async function deleteConsultation(localId) {
+    if (!isLive() || !hasSession() || !localId) return { ok: false, reason: 'offline' };
+    const uid = user() && user().id;
+    if (!uid) return { ok: false, reason: 'auth-required' };
+    const token = await authToken();
+    if (!token) return { ok: false, reason: 'auth-required' };
+    const owner = 'user_id=eq.' + encodeURIComponent(uid);
+    const tryDelete = async (table, filter) => {
+      const del = await request('/rest/v1/' + table + '?' + filter, { method: 'DELETE', token, headers: { Prefer: 'return=minimal' } });
+      if (!del.ok) return false;
+      const chk = await selectRows(table, 'select=id&' + filter + '&limit=1');
+      return !!(chk.ok && chk.rows.length === 0);
+    };
+    if (await tryDelete(CONSULT_TABLE, owner + '&local_id=eq.' + encodeURIComponent(localId))) {
+      return { ok: true, table: CONSULT_TABLE };
+    }
+
+    const filter2 = owner + '&payload->>local_id=eq.' + encodeURIComponent(localId);
+    const ok2 = await tryDelete('clients', filter2);
+    return ok2 ? { ok: true, table: 'clients' } : { ok: false, reason: 'rest' };
+  }
+
   function openAccount(tab) {
     ensureModal();
     if (tab === 'signup' || tab === 'signin') authMode = tab;
@@ -22297,7 +22475,7 @@ const PLAN_FRONT = {
     signUp, signIn, signOut, refreshSession, refreshEntitlements,
     selectRows, insertRow, upsertRows, patchRow,
     syncClient, pushBrandSettings, pullBrandSettings,
-    syncConsultation, pullConsultations, cloudTable, consultUuid,
+    syncConsultation, pullConsultations, cloudTable, consultUuid, deleteConsultation,
     parseCoverageVision, subscribe,
     openAccount, closeAccount, render,
     BETA_NOTICE, LIVE_NOTICE, AUTH_REQUIRED, PRICE, CFG_KEY, SESSION_KEY,
@@ -23795,6 +23973,11 @@ const PLAN_FRONT = {
     setEnabled(on) {
       const p = prefsSet({ privacy: !!on });
       this.refresh();
+
+      try {
+        const app = root.BojangApp;
+        if (root.BojangDeck && root.BojangDeck.refresh && app && app.state) root.BojangDeck.refresh(app.state, {});
+      } catch (e) {   }
       const chip = $('#sk-privacy-chip');
       if (chip) {
         chip.classList.toggle('is-on', !!on);
@@ -25943,7 +26126,7 @@ const PLAN_FRONT = {
   const won = (n) => Number(n || 0).toLocaleString('ko-KR');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const NOTICE = '이름·주민등록번호 등 민감정보는 가리고 담보표만 촬영해 주세요. 촬영된 사진은 기기와 자체 Supabase DB에 저장되지 않고 브라우저 메모리에서 즉시 파기됩니다. AI 인식 실행 시 공급자별 경로 — OpenAI 경로(단일 모델) / Gemini 경로(최대 4개 모델 후보) — 로 전송되며 공급자 정책이 적용됩니다.';
+  const NOTICE = '이름·주민등록번호 등 민감정보는 가리고 담보표만 촬영해 주세요. 촬영된 사진은 기기와 자체 Supabase DB에 저장되지 않고 브라우저 메모리에서 즉시 파기됩니다. 외부 AI로 보내는 항목은 촬영본 이미지 1장(파일명 포함)뿐이며, 촬영 전 동의를 체크한 경우에만 공급자별 경로 — OpenAI 경로(단일 모델) / Gemini 경로(최대 4개 모델 후보) — 로 전송되고 공급자 정책이 적용됩니다.';
   const BETA_NOTE = '현재 정적 베타 버전에서는 AI 비전 서버 연결 전이라 사진 자동 숫자 추출이 제한됩니다. 3단계 백엔드 연동 시 95% 이상 자동 인식되며, 지금은 PDF 파일 올리기 또는 텍스트 붙여넣기·수기 보완을 함께 사용하실 수 있습니다.';
   const BADGE = '앱·자체 서버 미저장 · 메모리 파기 완료 ✓';
 
@@ -26094,8 +26277,11 @@ const PLAN_FRONT = {
     const networkOk = !(root.BojangGuard && root.BojangGuard.networkAllowed && !root.BojangGuard.networkAllowed());
     const canVision = networkOk && !!((backend && backend.canUseVision && backend.canUseVision()) || BojangImport.VISION_ENDPOINT);
 
+    const aiConsented = !!($('#cap-ai-consent') && $('#cap-ai-consent').checked);
+    const canSend = canVision && aiConsented;
+
     let vision = null;
-    if (canVision) {
+    if (canSend) {
       setCapStatus('AI 비전 서버에서 담보표를 읽고 있습니다… (사진은 저장되지 않습니다)', 'work');
       vision = await BojangImport.parseWithVisionBackend(blob, BojangImport.VISION_ENDPOINT, { filename: 'capture.jpg' });
     }
@@ -26120,6 +26306,8 @@ const PLAN_FRONT = {
       $('#cap-beta').textContent = networkOk ? BETA_NOTE : '공식 배포처가 아닌 주소라 AI 사진 인식 서버 호출이 차단되었습니다 — PDF·텍스트·수기 입력을 이용해 주세요.';
     } else if (!networkOk) {
       $('#cap-beta').textContent = '공식 배포처가 아닌 주소라 AI 사진 인식 서버 호출이 차단되었습니다 — PDF·텍스트·수기 입력을 이용해 주세요.';
+    } else if (!aiConsented) {
+      $('#cap-beta').textContent = '사진을 외부 AI로 보내지 않았습니다 — 촬영 화면의 동의를 체크하고 다시 촬영하면 담보표를 자동으로 읽습니다. 지금은 수기 입력 또는 PDF·텍스트로 이어가세요.';
     } else if (visionOk) {
       const ms = vision.ms ? ` · ${vision.ms}ms` : '';
       $('#cap-beta').textContent = `AI 비전 인식 완료 · ${vision.model || 'vision'}${ms} · 사진은 서버에 저장되지 않았습니다(persisted:false)`;
@@ -26130,7 +26318,6 @@ const PLAN_FRONT = {
     }
     $('#cap-shot-count').textContent = String(shotCount);
     setCapStatus(source === 'live' ? '앱 내 카메라 촬영본을 파기했습니다.' : '카메라 촬영본을 파기했습니다.', 'ok');
-
     if (visionOk) {
 
       if (ctx.openView) ctx.openView('import');
@@ -26640,6 +26827,9 @@ const PLAN_FRONT = {
   function renderClientFields() {
     $('#client-name').value = state.client.name === '홍길동' ? '' : state.client.name;
     $('#client-name').placeholder = '홍길동';
+    /* v7.5.2 — '850312-1'·'19850312' 같은 입력도 YYYY-MM-DD로 맞춰 넣습니다(type=date는 다른 형식을 버립니다) */
+    const nb = BojangModel.normalizeBirth ? BojangModel.normalizeBirth(state.client.birth) : state.client.birth;
+    if (nb && nb !== state.client.birth) state.client.birth = nb;
     $('#client-birth').value = state.client.birth || '';
     $('#consultant').value = state.client.consultant || '';
     updateBirthNote();
@@ -26779,7 +26969,7 @@ const PLAN_FRONT = {
         <div class="vd-head"><span class="vd-tag">심사 판정</span><strong>${j.label}</strong></div>
         <p class="vd-main">${j.headline}</p>
         <p class="vd-advice">${j.advice}</p>
-        ${j.reasons.length ? `<div class="vd-reasons">${j.reasons.map((r) => `<span>${r}</span>`).join('')}</div>` : '<div class="vd-reasons"><span>체크된 항목 없음 — 표준체 우선</span></div>'}
+        ${j.reasons.length ? `<div class="vd-reasons">${j.reasons.map((r) => `<span>${r}</span>`).join('')}</div>` : '<div class="vd-reasons"><span>체크된 항목 없음 — 실제 인수는 심사·청약서로 확인</span></div>'}
       `;
     }
   }
@@ -27844,7 +28034,7 @@ const PLAN_FRONT = {
     if (state.silson === '1' || state.silson === '2') out.push({ t: '실손 1·2세대 — 기본 의료비 축이 넓어 구조적으로 유리합니다.', internal: false });
     if (state.silson === '5') out.push({ t: '실손 5세대 — 비중증 비급여 축소를 감점에 반영했습니다.', internal: true });
     if (state.flags.renew) out.push({ t: '갱신형 중심 — 갱신 시점 보험료 리스크를 감점에 반영했습니다.', internal: true });
-    if (m.first) out.push({ t: `${m.first.item.rank}순위 ${m.first.item.name}이 ${m.first.pct}%로 가장 크게 비어 있습니다.`, internal: true });
+    if (m.first) out.push({ t: `${m.first.item.rank}순위 ${BojangModel.josa(m.first.item.name, '이가')} ${m.first.pct}%로 가장 크게 비어 있습니다.`, internal: true });
     return out;
   }
 
@@ -27874,7 +28064,7 @@ const PLAN_FRONT = {
         return `${i + 1}) ${label}`;
       }).join(' · ')}`);
     } else L.push('· 지금 구조는 충분합니다 — 금액 배분만 점검');
-    if (m.client.ageDay) L.push(`· 보험나이 ${m.client.insuranceAge}세 · 상령일 ${m.client.ageDay.label} (D-${m.client.ageDay.days})`);
+    if (m.client.ageDay) L.push(`· 보험나이 ${m.client.insuranceAge != null ? m.client.insuranceAge + '세' : '미계산'} · 상령일 ${m.client.ageDay.label} (D-${m.client.ageDay.days})`);
     L.push('· 증권 확인 — 담보명·1회한 여부·유사암 제외 문구');
     L.push(`· 후속 상담 약속일 — ${state.followUp || defaultFollowUp()}`);
     const contact = [b.name, b.phone].filter(Boolean).join(' · ');
@@ -27921,7 +28111,7 @@ const PLAN_FRONT = {
     L.push(`[${m.client.name}님 보장분석 요약]`);
     L.push(`${state.age}대 ${state.gender} · 직업 ${state.job}급 · 실손 ${SILSON_LABEL[state.silson]}`);
     L.push(`종합 보장등급 ${m.letter} · ${m.score}점 (${m.grade.label})`);
-    if (m.client.ageDay) L.push(`보험나이 ${m.client.insuranceAge}세 · 상령일 ${m.client.ageDay.label} (D-${m.client.ageDay.days})`);
+    if (m.client.ageDay) L.push(`보험나이 ${m.client.insuranceAge != null ? m.client.insuranceAge + '세' : '미계산'} · 상령일 ${m.client.ageDay.label} (D-${m.client.ageDay.days})`);
     L.push('');
     L.push('■ 5대 담보 진단');
     m.rows.forEach(({ item, r, label, summary }) => L.push(`${item.rank}. ${item.name} — ${label} (${summary})`));
@@ -28137,9 +28327,15 @@ const PLAN_FRONT = {
     persistHistory(next);
     state.history = next; renderHistory();
     toast(window.BojangPlan && window.BojangPlan.unlocked() ? '저장했습니다 (베타 · 최대 30건)' : '무료 체험 · 고객 1명을 저장했습니다 (Pro는 30명)');
-      /* v5.8 — 로그인 + 서버 연결 상태면 클라우드(consultations, 없으면 clients)로도 올립니다 */
+      /* v5.8 — 로그인 + 서버 연결 상태면 클라우드(consultations, 없으면 clients)로도 올립니다
+         v7.5.2 — 기본값은 전송 안 함. '클라우드로도 저장'을 체크한 경우에만 보냅니다. */
       if (window.BojangBackend && window.BojangBackend.isLive && window.BojangBackend.isLive()
           && window.BojangBackend.hasSession && window.BojangBackend.hasSession()) {
+        if (!cloudPushOn()) {
+          toast('이 기기에만 저장했습니다 — 클라우드로도 저장하려면 저장 버튼 아래 칸을 체크하세요');
+          syncCloudConsent();
+          return;
+        }
         const B = window.BojangBackend;
         const push = B.syncConsultation ? B.syncConsultation(entry) : B.syncClient(entry);
         push.then((r) => {
@@ -28158,14 +28354,32 @@ const PLAN_FRONT = {
     return !!(B && B.isLive && B.isLive() && B.hasSession && B.hasSession());
   }
 
+  /* v7.5.2 — 클라우드 전송은 기본값 OFF.
+     저장 화면의 '클라우드로도 저장'을 사용자가 직접 체크한 경우에만 서버로 보냅니다.
+     (대상: 서울 리전 Supabase · 항목: 이름·나이·성별·보험료·담보 스냅샷 · 주민번호·사진 없음) */
+  const CLOUD_PUSH_KEY = 'bojang.cloud.push.v1';
+  function cloudPushOn() {
+    try { return localStorage.getItem(CLOUD_PUSH_KEY) === '1'; } catch (e) { return false; }
+  }
+  function syncCloudConsent() {
+    const ready = cloudReady();
+    const row = $('#cloud-consent-row'), note = $('#cloud-consent-note'), cb = $('#cloud-consent');
+    if (row) row.hidden = !ready;
+    if (note) note.hidden = !ready;
+    if (cb) cb.checked = ready && cloudPushOn();
+  }
+
   function updateCloudBadge(table) {
     const list = $$('.cloud-state');
     if (!list.length) return;
     const t = table || (window.BojangBackend && window.BojangBackend.cloudTable ? window.BojangBackend.cloudTable() : '');
     const text = cloudReady()
-      ? (t === 'clients' ? '기기 + 클라우드(서울) 저장 · 이름·보험료·담보 스냅샷' : '기기 + 클라우드(서울) 저장 · 이름·보험료·담보 스냅샷')
+      ? (cloudPushOn()
+        ? '클라우드(서울 리전) 저장 켜짐 · 이름·보험료·담보 스냅샷(주민번호·사진 없음) · 이력에서 지우면 클라우드 사본도 삭제'
+        : '이 기기에만 저장 · 클라우드 저장은 꺼져 있습니다(저장 화면에서 체크)')
       : '이 기기에만 저장 (로그인하면 클라우드 동기화)';
     list.forEach((el) => { el.textContent = text; el.dataset.tone = cloudReady() ? 'ok' : 'mute'; });
+    syncCloudConsent();
   }
 
   /* 서버에서 온 상담을 로컬 목록에 합칩니다 — 로컬에 이미 있는 id 는 로컬 것을 유지 */
@@ -28242,11 +28456,22 @@ const PLAN_FRONT = {
     });
     $$('[data-del]', host).forEach((b) => {
       b.addEventListener('click', () => {
-        const next = state.history.filter((x) => x.id !== b.dataset.del);
+        const id = b.dataset.del;
+        const hit = state.history.find((x) => x.id === id) || {};
+        const next = state.history.filter((x) => x.id !== id);
         persistHistory(next);
         state.history = next;
         renderHistory(); renderHome();
-        toast('삭제했습니다');
+        /* v7.5.2 — 클라우드 저장을 켜 두었다면 서버 사본도 함께 지웁니다(지우지 못하면 숨기지 않고 알립니다) */
+        const B = window.BojangBackend;
+        if (cloudReady() && (cloudPushOn() || hit.cloud) && B.deleteConsultation) {
+          toast('이 기기에서 지웠습니다 · 클라우드 사본도 지우는 중…');
+          B.deleteConsultation(id).then((r) => {
+            toast(r && r.ok ? '클라우드 사본도 지웠습니다' : '이 기기에서만 지웠습니다 — 클라우드 사본은 지우지 못했습니다(로그인·연결 확인)');
+          }).catch(() => toast('이 기기에서만 지웠습니다 — 클라우드 사본은 지우지 못했습니다'));
+        } else {
+          toast(hit.cloud ? '이 기기 목록에서 지웠습니다 (클라우드 저장이 꺼져 있어 서버 사본은 그대로입니다)' : '삭제했습니다');
+        }
       });
     });
   }
@@ -28626,7 +28851,7 @@ const PLAN_FRONT = {
     if (meta.client && typeof meta.client === 'object') {
       const c = meta.client;
       if (c.name) state.client.name = String(c.name).replace(/\s+/g, '').slice(0, 12);
-      if (c.birth) state.client.birth = String(c.birth).slice(0, 10);
+      if (c.birth) state.client.birth = BojangModel.normalizeBirth ? BojangModel.normalizeBirth(c.birth) : String(c.birth).slice(0, 10);
       if (c.gender === '남' || c.gender === '여') state.gender = c.gender;
       if (c.ageBand && ['20', '30', '40', '50', '60', '70'].indexOf(String(c.ageBand)) >= 0) {
         state.age = String(c.ageBand); state.ageAuto = true;
@@ -29574,9 +29799,9 @@ const PLAN_FRONT = {
         ['1. 수집·이용 항목', '① 이 기기 저장(IndexedDB): 상담 이력 — 고객명(선택)·생년월일(선택)·연령대·성별·직업급수·실손 세대·월 보험료·담보 금액·계약 목록·고지 체크·상담 라벨·점수. ② 이 기기 저장(localStorage): 화면 설정(보기 모드·가이드 확인 여부·큰 글씨)과 입력 중인 상담 1건. ③ 클라우드(로그인해 동기화를 켰을 때만): 이메일, 상담 스냅샷 — 고객명·연령대·성별·직업급수·실손 세대·월 보험료·담보 금액·계약 목록·고지 체크·상담 라벨·점수 — 와 브랜드 설정(상호·담당자·연락처·로고)이 Supabase(서울 리전)에 저장됩니다. 생년월일과 상령일은 이 기기에만 남기고 서버 스냅샷에는 보내지 않습니다. 로그인하지 않으면 이 기기 저장만 사용합니다.'],
         ['2. 사진 촬영 — 앱·자체 서버에 저장하지 않음', '카메라로 찍은 보장분석표 사진은 이 앱과 자체 Supabase DB에 저장하지 않습니다(서버 저장 0건). 촬영본은 화면 메모리에서 전처리해 인식에 쓰고, localStorage·IndexedDB 어디에도 남기지 않습니다.'],
         ['3. AI 사진 인식 — 공급자별 전송 경로', '사진에서 담보 숫자를 자동으로 읽을 때에만 다음 경로로 이미지가 전송됩니다: ① 이 브라우저 → ② 자체 서버(Supabase Edge Function · parse-coverage-vision) → ③ 외부 AI. ②는 이미지를 DB·스토리지에 저장하지 않고 메모리에서만 처리하며 응답 후 즉시 참조를 해제합니다. ③은 공급자별로 다릅니다. · OpenAI 경로(단일 모델): 모델 1개로 고정되어 오류 시 자동 대체하지 않고 실패를 알립니다. · Gemini 경로(최대 4개 모델 후보): 모델 오류·요청 제한이 나면 사용자 지정 Gemini → gemini-3.8-flash → gemini-4-hydrogen → gemini-flash-latest 순으로 최대 4개 후보를 재시도합니다. 전송된 이미지의 공급자 측 보관·삭제는 해당 API 개인정보·남용방지 정책을 따르며, 앱이 공급자 측 즉시 삭제를 보증하지는 않습니다. 인식 결과 텍스트만 화면에 표시하고, 사진 인식을 쓰지 않으면 어떤 이미지도 외부로 나가지 않습니다.'],
-        ['4. 보관 위치와 기간', '① 상담 이력은 이 기기의 IndexedDB에, 입력 중인 상담 1건은 localStorage에 보관되고 이용자가 삭제할 때까지 남습니다. ② 클라우드 동기화를 켜면 상담 스냅샷이 Supabase(서울 리전)에 저장되며, 이용자가 상담을 삭제하거나 계정을 정리할 때까지 보관합니다. ③ PDF·JSON 파일은 이용자 기기에서 만들어지고, 서비스가 따로 보관하지 않습니다.'],
+        ['4. 보관 위치와 기간', '① 상담 이력은 이 기기의 IndexedDB에, 입력 중인 상담 1건은 localStorage에 보관되고 이용자가 삭제할 때까지 남습니다. ② ‘클라우드로도 저장’을 체크한 경우에만 상담 스냅샷이 Supabase(서울 리전)에 저장되며(기본 꺼짐), 목록의 × 로 상담을 지우면 클라우드 사본도 함께 삭제를 시도하고 결과를 화면에 알립니다. ③ 사진 AI 인식은 촬영 전 동의를 체크한 경우에만 1회 전송되고, 자체 서버·앱에 저장하지 않습니다. ④ PDF·JSON 파일은 이용자 기기에서 만들어지고, 서비스가 따로 보관하지 않습니다.'],
         ['5. 제3자 제공·처리위탁', '개인정보를 제3자에게 판매·제공하지 않습니다. 다만 서비스 운영을 위해 Supabase(서울 리전 · 로그인·상담 동기화 데이터 저장)와 외부 AI API(Google Gemini 등 · 사진 인식 시에만 해당)에 처리를 위탁합니다. AI 공급자 측 이미지 보관은 해당 공급자의 API 정책(남용 감시 목적의 제한 기간 보관 포함)을 따릅니다. 법령에 따라 수사기관이 요구하는 경우는 예외로 합니다.'],
-        ['6. 이용자의 권리', '이용자는 언제든지 ① 상담 이력 삭제(목록의 × 버튼), ② 클라우드 기록 삭제·로그아웃, ③ 브라우저 데이터 삭제로 기기 저장값을 지울 수 있습니다. 삭제한 자료는 복구되지 않습니다.'],
+        ['6. 이용자의 권리', '이용자는 언제든지 ① 상담 이력 삭제(목록의 × 버튼 — 클라우드 저장을 켠 경우 서버 사본도 함께 삭제), ② 클라우드 저장 끄기(저장 화면 체크 해제)·로그아웃, ③ 브라우저 데이터 삭제로 기기 저장값을 지울 수 있습니다. 삭제한 자료는 복구되지 않습니다.'],
         ['7. 안전성 확보 조치', '① 모든 서버 통신은 HTTPS로 암호화합니다. ② 클라우드 데이터는 계정 단위 접근 제어(RLS)로 분리합니다. ③ 공식 배포처가 아닌 도메인에서 열린 복제본은 서버 호출을 차단하고, 보안 가드가 없거나 판정할 수 없는 실행 환경(파일로 직접 열기·호스트 없음·가드 미탑재)에서는 외부 요청을 0건으로 막는 fail-closed로 동작합니다. ④ 발급 PDF에는 발급 단위 식별 워터마크(ID-XXXX)가 들어가 유출 경로를 추적할 수 있습니다. ⑤ 스마트키 기기 잠금을 쓰면 상담 화면에 PIN·생체 잠금이 걸리고, 등록 기기(최대 2대)와 세션 정보만 서버에 저장됩니다(기기 개인키·사진은 서버에 저장하지 않음).'],
         ['8. 문의', '개인정보 관련 문의는 브랜드 설정에 입력한 담당 설계사 연락처로 받습니다.']
       ]
@@ -29601,18 +29826,18 @@ const PLAN_FRONT = {
       title: '자체 서버 저장',
       where: 'Supabase · 서울 · 로그인 시',
       items: [
-        '동기화를 켠 경우에만 상담 스냅샷 저장(이름·연령대·성별·보험료·담보·계약·고지 체크 — 생년월일·상령일은 서버로 보내지 않음)',
+        '클라우드로도 저장을 체크한 경우에만 상담 스냅샷 저장(기본 꺼짐 · 이름·연령대·성별·보험료·담보·계약·고지 체크 — 생년월일·상령일은 서버로 보내지 않음)',
         'HTTPS 암호화 · 계정 단위 접근 제어(RLS)',
         '사진·기기 개인키는 저장하지 않음'
       ],
-      keep: '보관: 상담 삭제·계정 정리 시까지'
+      keep: '보관: 이용자가 상담을 삭제할 때까지 · 삭제: 목록 × (클라우드 사본도 함께 삭제)'
     },
     {
       no: '3',
       title: '사진 AI 인식 (2단 전송)',
       where: '브라우저 → 자체 Edge Function → 외부 AI',
       items: [
-        '사진을 AI로 읽을 때만: 브라우저 → Supabase Edge Function(parse-coverage-vision) → 외부 AI (OpenAI 경로 = 단일 모델 / Gemini 경로 = 최대 4개 모델 후보)',
+        '사진을 AI로 읽는 데 동의하고 다시 촬영했을 때만(기본 꺼짐): 브라우저 → Supabase Edge Function(parse-coverage-vision) → 외부 AI (OpenAI 경로 = 단일 모델 / Gemini 경로 = 최대 4개 모델 후보)',
         'Edge Function은 사진을 DB·스토리지에 저장하지 않고 메모리에서만 처리(응답 후 참조 해제)',
         'OpenAI 경로(단일 모델) · Gemini 경로(최대 4개 모델 후보, 오류 시 순차 재시도) — 공급자별 분리 표기 · 전송 이미지 보관은 공급자 API 정책을 따름'
       ],
@@ -29997,6 +30222,18 @@ const PLAN_FRONT = {
     window.addEventListener('bojang:cloud', (e) => { ingestCloud(e.detail, { silent: true }); });
     if (cloudReady()) setTimeout(() => syncHistoryFromCloud({ silent: true }), 900);
     $('#btn-save').addEventListener('click', saveConsult);
+    /* v7.5.2 — 클라우드 저장 동의(기본 꺼짐) */
+    const cloudCb = $('#cloud-consent');
+    if (cloudCb) {
+      cloudCb.addEventListener('change', () => {
+        try { localStorage.setItem(CLOUD_PUSH_KEY, cloudCb.checked ? '1' : '0'); } catch (e) { }
+        updateCloudBadge();
+        toast(cloudCb.checked
+          ? '클라우드 저장을 켰습니다 — 저장할 때 서울 리전 서버로 이름·보험료·담보 스냅샷이 전송됩니다(주민번호·사진 없음)'
+          : '클라우드 저장을 껐습니다 — 이제 이 기기에만 저장합니다');
+      });
+    }
+    syncCloudConsent();
     $('#btn-reset').addEventListener('click', () => { $('#reset-modal').hidden = false; });
     $('#rm-cancel').addEventListener('click', () => { $('#reset-modal').hidden = true; });
     $('#reset-modal').addEventListener('click', (e) => { if (e.target.id === 'reset-modal') $('#reset-modal').hidden = true; });

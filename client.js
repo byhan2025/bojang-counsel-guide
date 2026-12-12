@@ -15,13 +15,17 @@
   const ageLabel = (m) => {
     const a = m && m.client && m.client.ageDay;
     if (!a) return '미입력';
-    return ageMasked(m) ? '가림(가림 모드)' : a.label;
+    return ageMasked(m) ? '가림' : a.label;
   };
   const ageD = (m) => {
     const a = m && m.client && m.client.ageDay;
     if (!a) return '';
     return ageMasked(m) ? 'D-가림' : `D-${a.days}`;
   };
+  /* v7.5.2 — 가림 모드에서는 '가림 모드' 한 번만 표기(괄호 중첩 제거) */
+  const ageText = (m) => (ageMasked(m) ? '가림 모드' : `${ageLabel(m)} (${ageD(m)})`);
+  /* v7.5.2 — 담당자 표기: 값이 '담당 컨설턴트'여도 '담당 담당 컨설턴트'가 되지 않게 접두어를 뗍니다. */
+  const consultantText = (m) => String((m && m.client && m.client.consultant) || '').replace(/^담당\s*/, '') || '컨설턴트';
   const TONE = { ok: '#0e9c86', need: '#d9821b', gap: '#d9382f', warn: '#d9821b', info: '#1264b0' };
   const LEVEL = { enough: '충분', check: '점검', short: '보완 후보', none: '미가입' };
   /* v6.1 — 직접 기재 담보를 포함한 실포값. 모델과 같은 정의를 씁니다. */
@@ -276,9 +280,9 @@
         </div>
         <dl class="cover-meta">
           <div><dt>고객</dt><dd>${esc(m.client.name)}${m.client.insuranceAge != null ? ` · 보험나이 ${m.client.insuranceAge}세` : ` · ${esc(m.state.age)}대`}</dd></div>
-          <div><dt>상령일</dt><dd>${m.client.ageDay ? `${ageLabel(m)} (${ageD(m)})` : '생년월일 미입력'}</dd></div>
+          <div><dt>상령일</dt><dd>${m.client.ageDay ? ageText(m) : '생년월일 미입력'}</dd></div>
           <div><dt>상담일</dt><dd>${esc(m.dateLabel || '-')}</dd></div>
-          <div><dt>담당</dt><dd>${esc(m.client.consultant)}</dd></div>
+          <div><dt>담당</dt><dd>${esc(consultantText(m))}</dd></div>
         </dl>
         ${root.BojangBrand && root.BojangBrand.contactLine(root.BojangBrand.get()) ? `<p class="cover-contact">${esc(root.BojangBrand.contactLine(root.BojangBrand.get()))}</p>` : ''}
         <div class="cover-values">
@@ -318,7 +322,7 @@
       <div class="tile-grid three">
         ${statTile('진단비·치료비·수술비 합계', `${won(m.totalSum)}<em>만원</em>`)}
         ${statTile('월 보험료', `${won(m.premium)}<em>만원</em>`, `연 ${won(m.annual)}만원`)}
-        ${statTile('연 보험료 대비', m.ratio ? `${m.ratio.toFixed(1)}<em>배</em>` : '—', '12배 이상이면 균형', m.ratio && m.ratio < 12 ? 'warn' : 'ok')}
+        ${statTile('연 보험료 대비', m.ratio ? `${m.ratio.toFixed(1)}<em>배</em>` : '—', '12배 이상이면 균형(자체 기준)', m.ratio && m.ratio < 12 ? 'warn' : 'ok')}
       </div>`, {});
 
     /* ---------- 03 5대 우선순위 ---------- */
@@ -497,7 +501,7 @@
       <div class="big-stat">
         <span class="bs-label">5년 상대생존율</span>
         <b class="bs-value">73.7<em>%</em></b>
-        <p class="bs-desc">진단받은 사람 10명 중 7명 이상이 5년 뒤에도 생존합니다. 그래서 치료비와 소득 공백이 오래 이어집니다.</p>
+        <p class="bs-desc">같은 나이·성별 일반인과 비교해 5년 생존 확률이 약 73.7% 수준이라는 뜻입니다(상대생존율). 그래서 치료비와 소득 공백이 오래 이어집니다.</p>
       </div>
       <div class="tile-grid two">
         ${statTile('사망원인 1위', '24.8<em>%</em>', '암 — 통계청 2024')}
@@ -904,7 +908,7 @@
       <div class="timeline">
         ${[
           { t: '현재', d: m.client.insuranceAge != null ? `보험나이 ${m.client.insuranceAge}세` : `${m.state.age}대` },
-          { t: '상령일', d: m.client.ageDay ? `${ageLabel(m)} <br>${ageD(m)}` : '생년월일 입력 시' },
+          { t: '상령일', d: m.client.ageDay ? ageText(m) : '생년월일 입력 시' },
           { t: '갱신', d: '보험료 재산정 <br>인수 심사' },
           { t: '65세', d: '장기요양 <br>신청 가능' },
           { t: '만기', d: '보장 공백 <br>재가입 제한' }
@@ -1245,6 +1249,14 @@
       clearTimeout(timer);
       if (!longFired && H && H.toast) H.toast('상담자 화면은 이 버튼을 0.8초 길게 누르세요');
     };
+    /* v7.5.2 — 키보드·보조기기 사용자: Enter/Space 로 상담자 화면을 엽니다(길게 누르기 불필요). */
+    adv.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        openLock();
+      }
+    });
+    adv.addEventListener('click', (e) => { if (!e.detail) openLock(); });
     adv.addEventListener('pointerdown', start);
     adv.addEventListener('pointerup', end);
     adv.addEventListener('pointerleave', () => clearTimeout(timer));
@@ -1303,11 +1315,16 @@
     document.body.classList.remove('is-client');
   }
 
+  /* v7.5.2 — 가림 모드 ON/OFF 도 렌더 서명에 넣습니다.
+     그래야 고객 화면에서 가림 칩을 토글할 때 생년월일·상령일(D-day)이 즉시 다시 그려져 가려집니다. */
+  function privacyOn() {
+    try { return !!(root.BojangSmartKey && root.BojangSmartKey.privacy && root.BojangSmartKey.privacy.enabled()); } catch (e) { return false; }
+  }
   function signature(state) {
     return JSON.stringify({
       c: state.client, cov: state.cov, age: state.age, gender: state.gender, job: state.job,
       sil: state.silson, p: state.premium, f: state.flags, fam: state.family, disc: state.disc,
-      ct: state.contracts
+      ct: state.contracts, pv: privacyOn()
     });
   }
 
@@ -1317,7 +1334,11 @@
     if (state.view !== 'client' && !built) return;
     if (state.view === 'client') {
       const sig = signature(state);
-      if (sig !== lastSig) { lastSig = sig; render(state); }
+      if (sig !== lastSig) {
+        const keep = cur;              /* v7.5.2 — 가림 모드 토글로 다시 그려도 보던 장을 유지 */
+        render(state);
+        if (keep) goTo(keep, true);
+      }
     } else if (built) {
       /* 상담자 화면에서 값을 바꾸면 다음 전환 때 다시 그립니다 */
       lastSig = '';

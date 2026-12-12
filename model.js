@@ -857,6 +857,17 @@
   }
 
   /* ---------- 보험나이 · 상령일 ---------- */
+  /* 한국어 조사 — 받침 유무로 '이/가·은/는·을/를·과/와'를 고릅니다.
+     (예: '간병비이' → '간병비가', '뇌을' → '뇌를') 한글이 아닌 글자로 끝나면 뒤 말에 붙는 쪽을 씁니다. */
+  const JOSA_PAIR = { '이가': ['이', '가'], '은는': ['은', '는'], '을를': ['을', '를'], '과와': ['과', '와'] };
+  function josa(word, pair) {
+    const p = JOSA_PAIR[pair] || JOSA_PAIR['이가'];
+    const s = String(word == null ? '' : word).trim();
+    const code = s ? s.charCodeAt(s.length - 1) : 0;
+    if (code < 0xac00 || code > 0xd7a3) return s + p[1];
+    return s + ((code - 0xac00) % 28 ? p[0] : p[1]);
+  }
+
   function parseDate(s) {
     if (!s) return null;
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
@@ -875,21 +886,44 @@
   }
 
   function insuranceAge(birth, ref) {
-    const b = parseDate(birth);
+    const b = parseDate(normalizeBirth(birth));
     if (!b) return null;
     const m = Math.max(0, monthsBetween(b, ref || new Date()));
     return Math.floor(m / 12) + (m % 12 >= 6 ? 1 : 0);
+  }
+
+  /* v7.5.2 — 생년월일 표기 통일
+     화면·PDF 업로드에서 '850312-1'·'19850312'·'850312'처럼 들어와도 YYYY-MM-DD로 읽습니다.
+     (예전엔 '850312-1'을 날짜로 읽지 못해 '보험나이 null세'로 인쇄됐습니다.) */
+  function normalizeBirth(v) {
+    const s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const d = s.replace(/\D/g, '');
+    if (d.length === 8) return `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
+    if (d.length >= 7) {
+      const g = Number(d[6]);
+      const century = (g === 3 || g === 4 || g === 7 || g === 8) ? 2000 : (g === 9 || g === 0) ? 1800 : 1900;
+      return `${century + Number(d.slice(0, 2))}-${d.slice(2, 4)}-${d.slice(4, 6)}`;
+    }
+    if (d.length === 6) {
+      const yy = Number(d.slice(0, 2));
+      const nowYy = new Date().getFullYear() % 100;
+      return `${(yy <= nowYy ? 2000 : 1900) + yy}-${d.slice(2, 4)}-${d.slice(4, 6)}`;
+    }
+    return '';
   }
 
   /* 상령일 = 생일 + 6개월. 보험나이가 한 살 올라가는 날
      v6.1 — 2/29생을 new Date(y,2,29)로 만들면 3/1로 넘어가 9/1로 계산되던 오차 수정.
      월·일을 직접 더하고, 그 달에 없는 날짜(2/29·4/31 등)는 말일로 맞춥니다. */
   function nextAgeDay(birth, ref) {
-    const b = parseDate(birth);
+    const birthNorm = normalizeBirth(birth);
+    const b = parseDate(birthNorm);
     if (!b) return null;
     /* v6.1 — 2/29생은 원래 일자(29)를 유지한 채 월만 더하고, 그 달에 없는 날짜만 말일로 맞춥니다.
        (v6.0 은 new Date(y,2,29) → 3/1 → 9/1 로 계산되는 오차가 있었습니다.) */
-    const raw = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(birth));
+    const raw = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(birthNorm));
     const bm = raw ? Number(raw[2]) - 1 : b.getMonth();
     const bd = raw ? Number(raw[3]) : b.getDate();
     const now = ref || new Date();
@@ -905,11 +939,11 @@
     if (target < today) target = mk(today.getFullYear() + 1);
     const days = Math.round((target - today) / 86400000);
     const fmt = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
-    return { date: target, label: fmt, days, insuranceAgeBefore: insuranceAge(birth, new Date(target.getTime() - 86400000)), insuranceAgeAfter: insuranceAge(birth, target) };
+    return { date: target, label: fmt, days, insuranceAgeBefore: insuranceAge(birthNorm, new Date(target.getTime() - 86400000)), insuranceAgeAfter: insuranceAge(birthNorm, target) };
   }
 
   function ageBandFromBirth(birth, ref) {
-    const a = insuranceAge(birth, ref);
+    const a = insuranceAge(normalizeBirth(birth), ref);
     if (a == null) return null;
     const band = Math.max(20, Math.min(70, Math.floor(a / 10) * 10));
     return String(band);
@@ -1066,9 +1100,10 @@
       headline = '1년 재검사·5년 7일 치료·5년 30일 투약은 일반심사 문항입니다';
       advice = '간편심사 3·2·5·3·5·5는 이 세 문항을 묻지 않습니다. 가장 비컵 상품은 3·2·5이므로 3·5·5를 먼저 권하지 않습니다. 다만 보험료가 1.2~2배이므로 일반심사 재심사 가능성도함께 확인합니다.';
     } else {
-      code = 'standard'; label = '표준체 권장 — 입력 기준 고지 대상 없음'; tone = 'ok';
-      headline = '입력된 항목 기준으로는 고지 대상이 없습니다';
-      advice = '이 판정은 입력한 항목 기준입니다. 청약서 5문항(3개월 투약·상시복용, 5년 30일 투약, 10대 질병 포함)을 고객과 직접 대조한 뒤 서면으로 기재하세요. 간편심사는 보험료가 1.2~2배입니다.';
+      /* v7.5.2 — 인수 판정을 단정하지 않습니다. '고지 대상 없음'이 아니라 '입력 기준 특이 항목 없음'. */
+      code = 'standard'; label = '특이 고지 항목 없음(입력 기준)'; tone = 'ok';
+      headline = '입력한 항목 기준으로는 특이 고지 항목이 없습니다 — 실제 인수 여부는 보험사 심사·청약서 기준입니다';
+      advice = '이 화면은 인수 여부를 판정하지 않습니다. 청약서 5문항(3개월 투약·상시복용, 5년 30일 투약, 10대 질병 포함)을 고객과 직접 대조한 뒤 서면으로 기재하고, 실제 인수 조건은 보험사 심사 결과로 확인하세요. 간편심사는 보험료가 1.2~2배입니다.';
     }
     const checked = reasons.length;
     return { code, label, tone, headline, advice, reasons, items: d, checked, matrix, majorChecked };
@@ -1368,7 +1403,7 @@
     const custom = customAll(state);
     const customByArea = {};
     CUSTOM_KEYS.forEach((k) => { customByArea[k] = customList(state, k); });
-    const birth = (state.client && state.client.birth) || '';
+    const birth = normalizeBirth((state.client && state.client.birth) || '');
     const ageDay = nextAgeDay(birth);
     const cancerRow = rows.find((x) => x.item.key === 'cancer');
     const brainRow = rows.find((x) => x.item.key === 'brain');
@@ -1706,7 +1741,7 @@
   root.BojangModel = {
     won, clamp, evalItem, summaryOf, weights, computeScore, gradeLetter,
     clampAmounts,
-    parseDate, insuranceAge, nextAgeDay, ageBandFromBirth,
+    parseDate, insuranceAge, nextAgeDay, ageBandFromBirth, normalizeBirth, josa,
     partRows, counts, checkpoints, steps, full, oneLine, LEVEL_LABEL,
     FAMILY_KEYS, FAMILY_NOTE, familyList, familyNotes, disclosureJudge, contractStats, MATURITY,
     TREAT_SUBS, NEURO_SUBS, TREAT_MIN, TREAT_MAX, NEURO_MIN, NEURO_MAX,

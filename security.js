@@ -148,6 +148,27 @@
     return h >>> 0;
   }
 
+  /* v7.5.2 — 브랜드·계정 정보가 없는 기본 사용자도 ID가 같지 않도록,
+     이 기기에서 처음 만든 임의 설치 식별자를 섞습니다(개인정보 아님·서버로 보내지 않음).
+     (예전엔 기본값이 'bojang-guide|beta' 하나뿐이라 모든 기본 사용자가 ID-TQHD로 같았습니다.) */
+  const INSTALL_KEY = 'bojang.installId.v1';
+  function installId() {
+    try {
+      let v = localStorage.getItem(INSTALL_KEY);
+      if (!v) {
+        const rand = (root.crypto && root.crypto.getRandomValues)
+          ? Array.from(root.crypto.getRandomValues(new Uint8Array(6))).map((x) => x.toString(16).padStart(2, '0')).join('')
+          : Math.random().toString(36).slice(2, 10);
+        v = 'i' + rand;
+        localStorage.setItem(INSTALL_KEY, v);
+      }
+      return v;
+    } catch (e) {
+      /* 저장이 막힌 환경(시크릿 모드)에서는 세션 동안만 쓰는 임의 값을 씁니다 */
+      return 's' + Math.random().toString(36).slice(2, 10);
+    }
+  }
+
   function identity() {
     const bits = [];
     try {
@@ -159,7 +180,11 @@
       const email = acct && acct.email ? acct.email : '';
       if (email) bits.push(email);
     } catch (e) { /* noop */ }
-    if (!bits.filter(Boolean).length) bits.push('bojang-guide', 'beta');
+    /* 계정 이메일이 없으면 이 기기의 설치 식별자를 섞습니다.
+       (브랜드 이름만 같은 기본 사용자끼리도 ID가 겹치지 않게 — 예전엔 모두 ID-TQHD였습니다.) */
+    const hasEmail = bits.some((x) => String(x || '').indexOf('@') > 0);
+    if (!hasEmail) bits.push(installId());
+    if (!bits.filter(Boolean).length) bits.push('bojang-guide');
     return bits.filter(Boolean).join('|');
   }
 

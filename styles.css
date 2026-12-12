@@ -4662,3 +4662,38 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 .pii-chip{padding:5px 10px;border-radius:999px;background:#fff;border:1px solid #cfe4de;
   font-size:13px;font-weight:800;color:var(--navy-700);font-variant-numeric:tabular-nums;}
 .pii-note{margin:9px 0 0;font-size:11px;line-height:1.55;color:var(--ink-2);}
+
+/* ---------- v7.5.2 — 외부 AI 전송 동의 · 클라우드 저장 동의 (기본 꺼짐) ---------- */
+.cap-consent,.cloud-consent{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:12px 13px;border-radius:13px;border:1px solid #cfe4de;background:#f3faf8;
+  font-size:11.5px;line-height:1.55;color:#14513c;font-weight:700;cursor:pointer;
+}
+.cap-consent{margin:0 0 11px;}
+.cloud-consent{margin-top:9px;}
+.cap-consent[hidden],.cloud-consent[hidden]{display:none;}
+.cap-consent input,.cloud-consent input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#0e7a63;}
+.cap-consent b,.cloud-consent b{display:block;font-weight:800;}
+.cap-consent em,.cloud-consent em{display:block;font-style:normal;font-weight:600;font-size:10.8px;line-height:1.55;color:#3c6a5c;margin-top:3px;}
+@media (max-width:420px){
+  .cap-consent,.cloud-consent{font-size:11px;padding:11px;}
+}
+
+/* ---------- v7.5.2 — 모바일(390px) 덱 터치 타깃·가로 넘침 ---------- */
+@media (max-width:640px){
+  .deck-chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .deck-chips::-webkit-scrollbar{display:none;}
+  .deck-chips button{min-height:40px;min-width:40px;padding:9px 12px;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;}
+  .deck-tools{gap:8px;flex-wrap:wrap;}
+  .deck-filter,.deck-advisor,.deck-home,.deck-senior{min-height:40px;padding:9px 12px;font-size:11px;display:inline-flex;align-items:center;}
+  .legal-tab{min-height:40px;}
+  .al-links button{min-height:40px;padding:8px 12px;}
+  .deck-bar button{min-height:40px;}
+  .deck-arrows button{min-width:44px;min-height:44px;}
+  .bb-link{min-height:40px;display:inline-flex;align-items:center;padding:9px 12px;font-size:11px;}
+  .bfc-btn{min-height:44px;}
+  /* 27장 갱신형 타임라йн — 5칸을 가로 스크롤 대신 두 줄로 접어 넘침 0 */
+  .timeline{flex-wrap:wrap;overflow-x:visible;padding-bottom:0;}
+  .tl-item{flex:1 1 calc(50% - 5px);min-width:0;padding:10px 9px;}
+  .tl-item span{font-size:10px;}
+}

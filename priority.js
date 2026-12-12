@@ -52,8 +52,20 @@
     return r ? Math.max(0, Math.min(1, Number(r.r && r.r.fill) || 0)) : 0;
   };
   function anyDisc(st) {
+    /* v7.5.2 — 상태 키는 'm3_in'·'y5_inop' 처럼 실제 6단계 고지 체크 키입니다.
+       (예전엔 hospitalization·surgery 같은 없는 키를 봐서 항상 false였습니다.)
+       체크된 고지 항목이 하나라도 있으면 true — 키 이름에 기대지 않고 값을 봅니다. */
     const d = (st && st.disc) || {};
-    return !!(d.hospitalization || d.surgery || d.medication || d.outpatient || d.exam);
+    if (Object.keys(d).some((k) => !!d[k])) return true;
+    /* 상태에 disc가 없고 모델이 있으면 같은 판정 엔진을 빌려 확인합니다. */
+    const BK = root.BojangModel;
+    if (BK && typeof BK.disclosureJudge === 'function') {
+      try {
+        const j = BK.disclosureJudge(st);
+        return !!(j && j.checked > 0);
+      } catch (e) { /* 아래 기본값 */ }
+    }
+    return false;
   }
   function premiumShare(st) {
     /* 계약별 보험료 합계 대비 특정 계약 비중이 필요한 경우 사용 (현재는 재원 판단에만) */

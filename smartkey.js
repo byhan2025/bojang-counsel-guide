@@ -1543,6 +1543,11 @@
     setEnabled(on) {
       const p = prefsSet({ privacy: !!on });
       this.refresh();
+      /* v7.5.2 — 고객 화면(덱)은 가림 모드를 렌더 서명에 넣어 두었으므로, 토글하면 즉시 다시 그립니다. */
+      try {
+        const app = root.BojangApp;
+        if (root.BojangDeck && root.BojangDeck.refresh && app && app.state) root.BojangDeck.refresh(app.state, {});
+      } catch (e) { /* 가림 실패는 원본 표시 */ }
       const chip = $('#sk-privacy-chip');
       if (chip) {
         chip.classList.toggle('is-on', !!on);

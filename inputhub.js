@@ -16,7 +16,7 @@
   const won = (n) => Number(n || 0).toLocaleString('ko-KR');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const NOTICE = '이름·주민등록번호 등 민감정보는 가리고 담보표만 촬영해 주세요. 촬영된 사진은 기기와 자체 Supabase DB에 저장되지 않고 브라우저 메모리에서 즉시 파기됩니다. AI 인식 실행 시 공급자별 경로 — OpenAI 경로(단일 모델) / Gemini 경로(최대 4개 모델 후보) — 로 전송되며 공급자 정책이 적용됩니다.';
+  const NOTICE = '이름·주민등록번호 등 민감정보는 가리고 담보표만 촬영해 주세요. 촬영된 사진은 기기와 자체 Supabase DB에 저장되지 않고 브라우저 메모리에서 즉시 파기됩니다. 외부 AI로 보내는 항목은 촬영본 이미지 1장(파일명 포함)뿐이며, 촬영 전 동의를 체크한 경우에만 공급자별 경로 — OpenAI 경로(단일 모델) / Gemini 경로(최대 4개 모델 후보) — 로 전송되고 공급자 정책이 적용됩니다.';
   const BETA_NOTE = '현재 정적 베타 버전에서는 AI 비전 서버 연결 전이라 사진 자동 숫자 추출이 제한됩니다. 3단계 백엔드 연동 시 95% 이상 자동 인식되며, 지금은 PDF 파일 올리기 또는 텍스트 붙여넣기·수기 보완을 함께 사용하실 수 있습니다.';
   const BADGE = '앱·자체 서버 미저장 · 메모리 파기 완료 ✓';
 
@@ -179,8 +179,14 @@
     const networkOk = !(root.BojangGuard && root.BojangGuard.networkAllowed && !root.BojangGuard.networkAllowed());
     const canVision = networkOk && !!((backend && backend.canUseVision && backend.canUseVision()) || BojangImport.VISION_ENDPOINT);
 
+    /* v1.1.2(보장분석 v7.5.2) — 외부 AI 전송은 기본값 OFF.
+       촬영 화면의 동의 체크(#cap-ai-consent)를 사용자가 직접 켰을 때만 보냅니다.
+       동의가 없으면 사진은 기기 밖으로 나가지 않고, 자동 인식 없이 수기 입력으로 안내합니다. */
+    const aiConsented = !!($('#cap-ai-consent') && $('#cap-ai-consent').checked);
+    const canSend = canVision && aiConsented;
+
     let vision = null;
-    if (canVision) {
+    if (canSend) {
       setCapStatus('AI 비전 서버에서 담보표를 읽고 있습니다… (사진은 저장되지 않습니다)', 'work');
       vision = await BojangImport.parseWithVisionBackend(blob, BojangImport.VISION_ENDPOINT, { filename: 'capture.jpg' });
     }
@@ -205,6 +211,8 @@
       $('#cap-beta').textContent = networkOk ? BETA_NOTE : '공식 배포처가 아닌 주소라 AI 사진 인식 서버 호출이 차단되었습니다 — PDF·텍스트·수기 입력을 이용해 주세요.';
     } else if (!networkOk) {
       $('#cap-beta').textContent = '공식 배포처가 아닌 주소라 AI 사진 인식 서버 호출이 차단되었습니다 — PDF·텍스트·수기 입력을 이용해 주세요.';
+    } else if (!aiConsented) {
+      $('#cap-beta').textContent = '사진을 외부 AI로 보내지 않았습니다 — 촬영 화면의 동의를 체크하고 다시 촬영하면 담보표를 자동으로 읽습니다. 지금은 수기 입력 또는 PDF·텍스트로 이어가세요.';
     } else if (visionOk) {
       const ms = vision.ms ? ` · ${vision.ms}ms` : '';
       $('#cap-beta').textContent = `AI 비전 인식 완료 · ${vision.model || 'vision'}${ms} · 사진은 서버에 저장되지 않았습니다(persisted:false)`;
@@ -215,7 +223,6 @@
     }
     $('#cap-shot-count').textContent = String(shotCount);
     setCapStatus(source === 'live' ? '앱 내 카메라 촬영본을 파기했습니다.' : '카메라 촬영본을 파기했습니다.', 'ok');
-
     if (visionOk) {
       /* 사진 → AI 인식 → 같은 검수 화면(추출 결과)으로 이동 */
       if (ctx.openView) ctx.openView('import');
