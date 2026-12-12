@@ -242,6 +242,14 @@
       return row ? row.level !== 'ok' : false;
     };
     const rowOf = (key) => m.rows.find((r) => r.item.key === key);
+    /* v7.5.3 — 슬라이드 머리말의 순위는 우선순위 엔진 값으로 씁니다(고정 '1순위·암' 금지).
+       HOLD(충족도 90% 이상)는 순위 대신 HOLD로 적습니다. */
+    const rk = (key) => {
+      const r = (m.rowsPri || m.rows).find((x) => x.item.key === key);
+      if (!r) return '확인';
+      if (r.pri && r.pri.hold) return '유지';
+      return `${r.priRank || r.item.rank}순위`;
+    };
     /* v4.2: 세부 항목은 위치가 아니라 키로 찾습니다 (수술·간병 축이 늘어나 위치가 바뀜) */
     const PK = (row, key) => (row && row.r.parts.find((p) => p.key === key)) || { val: 0, rec: 0, fill: 0, subs: [], pct: 0, option: null };
     const subN = (p) => (p.subs || []).filter((s) => effOf(s) > 0).length;
@@ -330,9 +338,9 @@
       <div class="sl-head"><span class="k">02 · 우선순위</span><h2>5대 담보, 어디부터 채울까</h2>
         <p>점수가 낮은 순서가 아니라, 실제 지출과 위험이 큰 순서로 봅니다.</p></div>
       <div class="pri-list">
-        ${m.rows.map((r) => `
+        ${(m.rowsPri || m.rows).map((r) => `
           <div class="pri-row tone-${r.level}">
-            <span class="pri-rank">${r.item.rank}</span>
+            <span class="pri-rank">${r.priRank || r.item.rank}</span>
             <div class="pri-body">
               <div class="pri-top"><strong>${esc(r.item.name)}</strong><span class="pri-sub">${esc(r.item.sub)}</span>
                 <span class="pri-pct">${r.pct}%</span></div>
@@ -343,11 +351,11 @@
           </div>`).join('')}
       </div>
       ${m.first
-        ? `<div class="first-call"><span>1순위 보강</span><b>${m.first.item.rank}순위 ${esc(m.first.item.name)}</b>
+        ? `<div class="first-call"><span>1순위 보강</span><b>1순위 ${esc(m.first.item.name)}</b>
            <em>${m.first.pct}% · ${esc(m.first.label)}${m.first.gaps.length ? ` · ${won(m.first.gaps[0].need)}만원 보완 후보` : ''}</em></div>
-           ${m.thinnest && m.thinnest.item.key !== m.first.item.key ? `<p class="sl-src thin-line">충족도가 가장 낮은 축은 <b>${esc(m.thinnest.item.name)} ${m.thinnest.pct}%</b>입니다 — 순위와 다른 숫자일 수 있습니다.</p>` : ''}`
+           ${m.thinnest && m.thinnest.item.key !== m.first.item.key ? `<p class="sl-src thin-line">충족도만 보면 <b>${esc(m.thinnest.item.name)} ${m.thinnest.pct}%</b>가 가장 낮습니다. 이 장의 1순위는 충족도에 상담가중·시급·실효·난이도를 더한 <b>우선순위 엔진</b> 기준입니다.</p>` : ''}`
         : noteBox('5대 담보가 기준선을 넘었습니다. 이제는 금액 조정과 갱신 대비가 남은 과제입니다.', 'ok')}
-      <p class="sl-src">이 장의 순서는 <b>5대 담보 기준</b>(충족도·실제 지출 근거)입니다. 설계사용 플랜북의 '먼저 확인할 항목'은 여기에 상담가중·시급·실효·난이도를 더해 다시 계산한 값이라 순서가 다를 수 있습니다.</p>`, {});
+      <p class="sl-src">이 장의 순서와 1순위는 앱의 <b>우선순위 엔진</b>(BojangPriority — 충족도·상담가중·시급·실효·난이도) 하나로 계산합니다. 1장·10장 PDF와 설계사용 30장 플랜북도 같은 값을 씁니다.</p>`, {});
 
     /* ---------- 04 보유 계약 ---------- */
     const cs = m.contractStats;
@@ -435,7 +443,7 @@
     const treatEff = effSumOf(treat);
     const treatCustom = tsubs.reduce((a, s) => a + Number(s.custom || 0) + Number(s.cross || 0), 0);
     add(7, 'cancer', 'cancer', `
-      <div class="sl-head"><span class="k">1순위 · 암</span><h2>암 보장, 지금 vs 권장</h2>
+      <div class="sl-head"><span class="k">${rk('cancer')} · 암</span><h2>암 보장, 지금 vs 권장</h2>
         <p>진단비(목돈)와 치료비(장기)를 나눠서 봅니다. 치료비는 5종으로 쪼개서 빈 칸을 찾습니다.</p></div>
       ${tierBox(m.tiers.cancer, PK(cr, 'general').val, '일반암 진단비')}
       <div class="cmp-grid">
@@ -472,7 +480,7 @@
 
     /* ---------- 08 암 보장 구조 ---------- */
     add(8, 'cancer', 'cancer', `
-      <div class="sl-head"><span class="k">1순위 · 암</span><h2>일반암 · 유사암 · 치료비 구조</h2>
+      <div class="sl-head"><span class="k">${rk('cancer')} · 암</span><h2>일반암 · 유사암 · 치료비 구조</h2>
         <p>같은 "암"이라도 담보가 다릅니다. 어디에 들어가는 암인지에 따라 지급액이 달라집니다.</p></div>
       <div class="struct">
         <div class="struct-box">
@@ -496,7 +504,7 @@
 
     /* ---------- 09 국가암등록통계 ---------- */
     add(9, 'cancer', 'cancer', `
-      <div class="sl-head"><span class="k">1순위 · 암</span><h2>숫자로 보는 암</h2>
+      <div class="sl-head"><span class="k">${rk('cancer')} · 암</span><h2>숫자로 보는 암</h2>
         <p>암은 "짧게 끝나는 병"이 아니라 진단 후 오래 관리하는 병입니다.</p></div>
       <div class="big-stat">
         <span class="bs-label">5년 상대생존율</span>
@@ -515,7 +523,7 @@
 
     /* ---------- 10 암 치료비·소득 공백 ---------- */
     add(10, 'cancer', 'cancer', `
-      <div class="sl-head"><span class="k">1순위 · 암</span><h2>치료비와 소득 공백</h2>
+      <div class="sl-head"><span class="k">${rk('cancer')} · 암</span><h2>치료비와 소득 공백</h2>
         <p>병원비는 실손이 일부 막아줍니다. 하지만 일을 못 해서 생기는 돈은 실손이 메우지 못합니다.</p></div>
       <ol class="flow">
         <li><span>진단</span><b>치료 일정이 시작</b><p>수술·항암·방사선 일정이 잡히고, 그 기간 일을 쉬게 됩니다.</p></li>
@@ -530,7 +538,7 @@
 
     /* ---------- 11 암 보완 방향 ---------- */
     add(11, 'cancer', 'cancer', `
-      <div class="sl-head"><span class="k">1순위 · 암</span><h2>암 보완 방향</h2>
+      <div class="sl-head"><span class="k">${rk('cancer')} · 암</span><h2>암 보완 방향</h2>
         <p>한 번에 다 채우지 않습니다. 지금 비어 있는 칸부터 순서대로.</p></div>
       <ol class="steps-list">
         <li><b>① 유사암 칸</b><p>갑상선·제자리·경계성은 일반암에서 빠집니다. 별도 담보가 없으면 0원입니다.</p><em>${PK(cr, 'similar').val ? `현재 ${won(PK(cr, 'similar').val)}만원` : '현재 없음'} → 권장 ${won(PK(cr, 'similar').rec)}만원</em></li>
@@ -569,7 +577,7 @@
         <b class="t5-p" style="color:${s2.pct >= 100 ? '#0a6b57' : s2.pct > 0 ? '#a5620f' : '#b3261e'}">${s2.pct}%</b>
       </div>`;
     add(12, 'brain', 'brain', `
-      <div class="sl-head"><span class="k">2순위 · 뇌</span><h2>뇌 보장, 어디까지 담았나</h2>
+      <div class="sl-head"><span class="k">${rk('brain')} · 뇌</span><h2>뇌 보장, 어디까지 담았나</h2>
         <p>이름이 비슷한 세 담보가 있습니다. 뒤로 갈수록 보장 범위가 넓습니다.</p></div>
       <div class="concentric-wrap">
         <svg viewBox="0 0 300 260" class="sl-concentric" role="img" aria-label="뇌혈관질환·뇌졸중·뇌출혈 포함관계">
@@ -583,6 +591,7 @@
           <text x="150" y="126" text-anchor="middle" class="cg-t">뇌출혈</text>
           <text x="150" y="139" text-anchor="middle" class="cg-s">I60~I62</text>
           <text x="150" y="168" text-anchor="middle" class="cg-s2">뇌경색 I63은 뇌졸중·뇌혈관에만</text>
+          <text x="150" y="181" text-anchor="middle" class="cg-s2">대뇌동맥 협착 I65(경색 없음)·I66(경색 있음)은 상품별</text>
         </svg>
         <div class="conc-side">
           <div class="side-card"><span>핵심 범위 뇌혈관질환</span><b>${won(bDxCore.val)}만원</b><p>권장 2,000만원 · 뇌졸중 ${won((bDxSubs[1] || {}).val || 0)} · 뇌출혈 ${won((bDxSubs[2] || {}).val || 0)}만원</p></div>
@@ -605,7 +614,7 @@
 
     /* ---------- 13 뇌 코드 비교 ---------- */
     add(13, 'brain', 'brain', `
-      <div class="sl-head"><span class="k">2순위 · 뇌</span><h2>질병코드로 비교하기</h2>
+      <div class="sl-head"><span class="k">${rk('brain')} · 뇌</span><h2>질병코드로 비교하기</h2>
         <p>증권의 담보명 뒤에 붙은 코드를 보면 실제 지급 범위가 보입니다.</p></div>
       <div class="code-table">
         <div class="ct-head"><span>담보</span><span>코드</span><span>지급 대상</span></div>
@@ -622,7 +631,7 @@
 
     /* ---------- 14 심뇌 통계 ---------- */
     add(14, 'brain', 'brain', `
-      <div class="sl-head"><span class="k">2순위 · 뇌</span><h2>막히는 쪽이 더 많습니다</h2>
+      <div class="sl-head"><span class="k">${rk('brain')} · 뇌</span><h2>막히는 쪽이 더 많습니다</h2>
         <p>가장 흔한 뇌혈관 사고는 출혈이 아니라 혈관이 막히는 뇌경색입니다.</p></div>
       <div class="ratio-hero">
         <div class="ratio-bars">
@@ -641,7 +650,7 @@
 
     /* ---------- 15 뇌 보완 방향 ---------- */
     add(15, 'brain', 'brain', `
-      <div class="sl-head"><span class="k">2순위 · 뇌</span><h2>뇌 보완 방향</h2>
+      <div class="sl-head"><span class="k">${rk('brain')} · 뇌</span><h2>뇌 보완 방향</h2>
         <p>금액보다 범위가 먼저입니다. 좁은 담보를 넓히는 것이 출발점입니다.</p></div>
       <ol class="steps-list">
         <li><b>① 범위 정렬</b><p>뇌출혈 → 뇌졸중 → 뇌혈관질환 순으로 넓힙니다. 같은 보험료에서 범위를 바꾸는 방법이 있습니다.</p><em>뇌혈관 ${won(bDxCore.val)}만원 → 권장 뇌혈관질환 2,000만원 (I60~I69)</em></li>
@@ -659,7 +668,7 @@
     const hT = PK(hr, 'treat');
     const hTs = hT.subs || [];
     add(16, 'heart', 'heart', `
-      <div class="sl-head"><span class="k">3순위 · 심장</span><h2>심장은 "막힌 혈관"이 기준</h2>
+      <div class="sl-head"><span class="k">${rk('heart')} · 심장</span><h2>심장은 "막힌 혈관"이 기준</h2>
         <p>협심증과 급성심근경색은 같은 심장 질환이지만 보험에서는 다른 담보입니다.</p></div>
       <div class="concentric-wrap">
         <svg viewBox="0 0 300 260" class="sl-concentric" role="img" aria-label="심장질환·허혈성심장질환·급성심근경색 포함관계">
@@ -702,7 +711,7 @@
 
     /* ---------- 17 심장 위험요인 ---------- */
     add(17, 'heart', 'heart', `
-      <div class="sl-head"><span class="k">3순위 · 심장</span><h2>심장 위험요인</h2>
+      <div class="sl-head"><span class="k">${rk('heart')} · 심장</span><h2>심장 위험요인</h2>
         <p>심장질환은 사망원인 2위(9.4%)입니다. 위험요인은 대부분 관리 가능한 것들입니다.</p></div>
       <div class="risk-grid">
         ${['고혈압', '당뇨', '이상지질혈증', '흡연', '가족력', '스트레스·수면'].map((r, i) => `
@@ -718,7 +727,7 @@
 
     /* ---------- 18 심장 보완 방향 ---------- */
     add(18, 'heart', 'heart', `
-      <div class="sl-head"><span class="k">3순위 · 심장</span><h2>심장 보완 방향</h2>
+      <div class="sl-head"><span class="k">${rk('heart')} · 심장</span><h2>심장 보완 방향</h2>
         <p>범위를 넓히는 것이 먼저, 금액은 그다음입니다.</p></div>
       <ol class="steps-list">
         <li><b>① 범위</b><p>급성심근경색 → 허혈성심장질환(I20~I25)으로 넓힙니다. 같은 보험료 안에서 조정되는 경우가 많습니다.</p><em>허혈성 ${won(hDxCore.val)}만원 → 권장 허혈성 I20~I25 2,000만원</em></li>
@@ -730,7 +739,7 @@
 
     /* ---------- 19 3대질병 종합 비교 ---------- */
     add(19, 'heart', 'heart', `
-      <div class="sl-head"><span class="k">3순위 · 심장</span><h2>3대 질병 종합 비교</h2>
+      <div class="sl-head"><span class="k">${rk('heart')} · 심장</span><h2>3대 질병 종합 비교</h2>
         <p>암·뇌·심장을 같은 기준으로 놓고, 지금 어디가 비었는지 봅니다.</p></div>
       <div class="cmp-table">
         <div class="ct-head"><span>구분</span><span>사망원인</span><span>핵심 범위</span><span>지금</span></div>
@@ -750,7 +759,7 @@
     /* ---------- 20 수술비 현재 vs 권장 ---------- */
     const sr = rowOf('surgery');
     add(20, 'surgery', 'surgery', `
-      <div class="sl-head"><span class="k">4순위 · 수술비</span><h2>수술비, 여섯 칸으로 본다</h2>
+      <div class="sl-head"><span class="k">${rk('surgery')} · 수술비</span><h2>수술비, 여섯 칸으로 본다</h2>
         <p>질병 4축(일반·1~5종·N대·비급여)과 상해 2축(일반·1~5종)을 각각 봅니다. 서로 다른 계약입니다.</p></div>
       <div class="venn-wrap">
         <div class="venn">
@@ -773,7 +782,7 @@
 
     /* ---------- 21 수술 사례 ---------- */
     add(21, 'surgery', 'surgery', `
-      <div class="sl-head"><span class="k">4순위 · 수술비</span><h2>현장에서 자주 보는 수술</h2>
+      <div class="sl-head"><span class="k">${rk('surgery')} · 수술비</span><h2>현장에서 자주 보는 수술</h2>
         <p>금액은 상품마다 다르므로 유형만 봅니다. 어떤 이름으로 청구되는지가 핵심입니다.</p></div>
       <div class="claim-list">
         ${CLAIM_TYPES.map((c, i) => `<div class="claim-card"><span class="cl-no">${i + 1}</span><div><b>${esc(c.t)}</b><p>${esc(c.d)}</p></div></div>`).join('')}
@@ -782,7 +791,7 @@
 
     /* ---------- 22 수술비 보완 방향 ---------- */
     add(22, 'surgery', 'surgery', `
-      <div class="sl-head"><span class="k">4순위 · 수술비</span><h2>수술비 보완 방향</h2>
+      <div class="sl-head"><span class="k">${rk('surgery')} · 수술비</span><h2>수술비 보완 방향</h2>
         <p>수술비는 보조입니다. 큰 그림은 진단비·치료비로 잡고, 수술비는 빈틈을 막습니다.</p></div>
       <ol class="steps-list">
         <li><b>① 빈 칸 찾기</b><p>질병 4축(일반·1~5종·N대·비급여) 중 빈 칸을 채우고, 상해는 일반·1~5종을 따로 봅니다. 회사별 질환 묶음(용종·체외추파 등)도 확인합니다.</p><em>${sr.gaps.length ? sr.gaps.map((g) => g.label + ' ' + won(g.need) + '만원 보완 후보').join(' · ') : '모든 항목이 기준선을 넘었습니다'}</em></li>
@@ -795,7 +804,7 @@
     /* ---------- 23 간병 3갈래 ---------- */
     const car = rowOf('care');
     add(23, 'care', 'care', `
-      <div class="sl-head"><span class="k">5순위 · 간병</span><h2>간병비, 매일 나가는 여섯 칸</h2>
+      <div class="sl-head"><span class="k">${rk('care')} · 간병</span><h2>간병비, 매일 나가는 여섯 칸</h2>
         <p>진단비는 한 번 나오는 돈, 간병비는 매일 나가는 돈입니다. 일반병원·요양병원과 지급 요건을 나눠 봅니다.</p></div>
       <div class="care-grid">
         ${[
@@ -821,7 +830,7 @@
 
     /* ---------- 24 건보공단 통계 ---------- */
     add(24, 'care', 'care', `
-      <div class="sl-head"><span class="k">5순위 · 간병</span><h2>장기요양 등급 분포</h2>
+      <div class="sl-head"><span class="k">${rk('care')} · 간병</span><h2>장기요양 등급 분포</h2>
         <p>1~2등급만 준비하면 대부분의 구간이 비어 있습니다.</p></div>
       <div class="big-stat">
         <span class="bs-label">3~5등급 + 인지지원 합계</span>
@@ -842,7 +851,7 @@
 
     /* ---------- 25 치매·간병 보완 ---------- */
     add(25, 'care', 'care', `
-      <div class="sl-head"><span class="k">5순위 · 간병</span><h2>치매·간병 보완 방향</h2>
+      <div class="sl-head"><span class="k">${rk('care')} · 간병</span><h2>치매·간병 보완 방향</h2>
         <p>노후에 가장 오래 나가는 돈은 치료비가 아니라 돌봄 비용입니다.</p></div>
       <ol class="steps-list">
         <li><b>① 장기요양 등급</b><p>3~5등급·인지지원까지 담는지 확인합니다. 1~2등급만 담으면 87.4% 구간이 비어 있습니다.</p><em>${m.state.cov.care.ltc ? '보유 — 등급 범위 확인' : '없음 → 보유 권장'}</em></li>
@@ -972,13 +981,13 @@
       </div>
       ${warnCard('remodel')}
       <div class="today-one">
-        <span class="to-tag">오늘 정할 것 1개</span>
-        <b>${m.thinnest ? `${esc(m.thinnest.item.name)} 한 칸` : '금액 조정'}</b>
-        <p>${m.thinnest ? `${esc(m.thinnest.item.name)} 충족도 ${m.thinnest.pct}% — 5대 중 가장 얇은 축입니다. 나머지는 오늘 정하지 않습니다. 이 한 칸의 범위와 금액만 정하고 나가시면 됩니다.` : '5대 담보가 기준선을 넘었습니다. 오늘은 추가 가입 없이 갱신·만기·중복만 점검합니다.'}</p>
+        <span class="to-tag">오늘 확인할 것 1개</span>
+        <b>${m.first ? `${esc(m.first.item.name)} 한 칸` : '금액 조정'}</b>
+        <p>${m.first ? `${esc(m.first.item.name)} 충족도 ${m.first.pct}% — 우선순위 엔진의 1순위입니다. 나머지는 오늘 정하지 않습니다. 이 한 칸의 범위와 금액만 정하고 나가시면 됩니다.` : '5대 담보가 기준선을 넘었습니다. 오늘은 추가 가입 없이 갱신·만기·중복만 점검합니다.'}</p>
       </div>
       <div class="last-note">
         <b>${esc(m.client.name)}님 · ${m.letter} ${m.score}점</b>
-        <p>${m.first ? `우선순위 1순위는 ${esc(m.first.item.name)}(${m.first.pct}%)입니다. 오늘은 가장 얇은 한 칸만 정합니다.` : '5대 담보가 기준선을 넘었습니다. 금액 조정과 갱신 대비가 남은 과제입니다.'}</p>
+        <p>${m.first ? `우선순위 1순위는 ${esc(m.first.item.name)}(${m.first.pct}%)입니다. 오늘은 이 한 칸만 정합니다.` : '5대 담보가 기준선을 넘었습니다. 금액 조정과 갱신 대비가 남은 과제입니다.'}</p>
         <span>${esc(m.client.consultant)} · ${esc(m.dateLabel || '')}</span>
       </div>
       <p class="sl-src">이 리포트의 점수·권장선은 상담 보조용 자체 산식입니다. 통계는 통계청 2024 · 중앙암등록본부 2023 · 중앙심뇌혈관질환센터 2023 · 건보공단 2025 공표 수치이며, 실제 지급 여부·금액은 약관과 증권이 기준입니다.</p>`, {});

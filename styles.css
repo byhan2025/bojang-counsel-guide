@@ -4697,3 +4697,30 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
   .tl-item{flex:1 1 calc(50% - 5px);min-width:0;padding:10px 9px;}
   .tl-item span{font-size:10px;}
 }
+
+/* ---------- v7.5.3 — 덱 슬라이드 폭·인쇄 ----------
+   ① 큰 화면에서 슬라이드가 화면 끝까지 늘어나지 않게 1280px에서 멈춥니다(가운데 정렬).
+   ② 인쇄할 때는 덱 바·상단 바를 숨기고 배경을 흰색으로 — 어두운 배경이 인쇄에 먹으로 나가지 않게. */
+#deck .slide{max-width:1280px;margin-left:auto;margin-right:auto;}
+@media print{
+  .deck-top,.deck-bar,.deck-chips,.deck-tools,.deck-lock{display:none !important;}
+  #deck,#deck .deck-stage,.deck-stage{background:#fff !important;}
+  #deck .slide{background:#fff !important;box-shadow:none !important;max-width:1280px;margin:0 auto;}
+  #deck .sl-inner{box-shadow:none !important;background:#fff !important;}
+}
+
+/* ---------- v7.5.3 — 상단 헤더 터치 타깃 ----------
+   모바일에서 상단 바의 가이드·메인·상담자/고객 화면 전환·계정·요금 배지가 20~29px이라
+   손가락으로 누르기 어려웠습니다. 40px 이상으로 올리고(가로는 그대로) 세로 여백만 늘립니다. */
+@media (max-width:640px){
+  .tour-btn,.home-btn,.acct-pill,.plan-pill,.sample-link,
+  .viewswitch button,.ti-start,.ti-later,.sk-privacy-chip,.pb-btn{
+    min-height:40px;display:inline-flex;align-items:center;justify-content:center;
+  }
+  .viewswitch button{padding-top:8px;padding-bottom:8px;}
+  .sample-link{padding-top:8px;padding-bottom:8px;}
+  #file summary,.foot details summary,details.spec summary,.app-foot-details summary{min-height:40px;display:flex;align-items:center;}
+}
+
+/* 확인 모달의 기본 버튼은 삭제(빨강)가 아니라 진행(네이비) — 가림 모드·설계사용 PDF 확인 */
+#ask-modal .modal-ok{background:var(--navy-800);border-color:var(--navy-800);color:#fff;}

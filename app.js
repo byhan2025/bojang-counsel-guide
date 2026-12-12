@@ -1236,7 +1236,8 @@
   function analyze() {
     renderJobNote();
     const m = model();
-    const rows = m.rows;
+    /* v7.5.3 — 결과 화면의 5대 목록도 우선순위 엔진 순서로 보여 줍니다(1장·10장·30장과 같은 순서) */
+    const rows = m.rowsPri || m.rows;
     const sc = { score: m.score, grade: m.grade, penalty: m.penalty, w: m.weights };
     const totalSum = m.totalSum, annual = m.annual;
     const R = 52, Cc = 2 * Math.PI * R;
@@ -1299,13 +1300,13 @@
 
     const rowsHost = $('#result-rows');
     rowsHost.innerHTML = '';
-    rows.forEach(({ item, r, pct, level, label, summary, gaps }) => {
+    rows.forEach(({ item, r, pct, level, label, summary, gaps, priRank }) => {
       const el = document.createElement('div');
       el.className = 'prow';
       const tail = esc(summary) + (gaps.length ? ` · 보완 후보 ${gaps.map((g) => won(g.need) + '만원').join(', ')}` : '');
       el.innerHTML = `
         <div class="prow-head">
-          <span class="prow-rank">${item.rank}</span>
+          <span class="prow-rank">${priRank || item.rank}</span>
           <div class="prow-name"><strong>${item.name}</strong><span>${item.sub}</span></div>
           <span class="prow-pct tone-${level}">${pct}<i>%</i></span>
           <span class="badge badge-${level}">${label}</span>
@@ -1426,7 +1427,7 @@
     if (state.silson === '1' || state.silson === '2') out.push({ t: '실손 1·2세대 — 기본 의료비 축이 넓어 구조적으로 유리합니다.', internal: false });
     if (state.silson === '5') out.push({ t: '실손 5세대 — 비중증 비급여 축소를 감점에 반영했습니다.', internal: true });
     if (state.flags.renew) out.push({ t: '갱신형 중심 — 갱신 시점 보험료 리스크를 감점에 반영했습니다.', internal: true });
-    if (m.first) out.push({ t: `${m.first.item.rank}순위 ${BojangModel.josa(m.first.item.name, '이가')} ${m.first.pct}%로 가장 크게 비어 있습니다.`, internal: true });
+    if (m.first) out.push({ t: `1순위 ${BojangModel.josa(m.first.item.name, '이가')} ${m.first.pct}%로 가장 크게 비어 있습니다.`, internal: true });
     return out;
   }
 
@@ -1555,8 +1556,16 @@
       : (free && kind === 'summary' ? `${brand.name} · 무료 체험판` : '');
     /* v5.9 — 상세(10장) PDF 꼬리말에 발급 식별 워터마크(ID-XXXX)를 넣습니다 */
     const idMark = kind === 'detail' && window.BojangGuard ? window.BojangGuard.mark() : '';
+    /* v7.5.3 — 30장 PDF 용량 3MB 이하 경량화(P1-6).
+       페이지 그림이 150dpi JPEG라 30장이 5.8MB였습니다(전체의 93%가 페이지 이미지).
+       글자 레이어는 pt 좌표라 그대로 두고, 페이지 이미지만 108dpi(imgScale 0.72)·품질 0.72로 굽습니다.
+       실측: 프로파일 A 5.85MB → 2.83MB, 프로파일 B 2.77MB(0.70/0.70 · 페이지 이미지 150→105dpi).
+       1장(0.92)·10장(0.86)은 페이지 수가 적어 그대로 둡니다. */
+    const quality = kind === 'summary' ? 0.92 : kind === 'detail' ? 0.86 : 0.70;
+    const imgScale = kind === 'advisor' ? 0.70 : 1;
     const blob = await PDFKit.renderPages(build.pages, {
-      quality: kind === 'summary' ? 0.92 : kind === 'detail' ? 0.86 : 0.83,
+      quality,
+      imgScale,
       overflow,
       memo: kind !== 'summary',
       memoMax: memoOpts.memoMax,
@@ -1568,12 +1577,13 @@
         overlay(true, `${PDF_LABEL[kind]} PDF 생성 중`, `${total}페이지 중 ${done}페이지를 그렸습니다`, done / total);
       }
     });
+    overlay(false);   /* v7.5.3 — buildPdfBlob만 직접 부르는 경로(테스트·내보내기)에서도 진행 창이 남지 않게 */
     const filename = (samplePdf ? '샘플_' : '') + PDFKit.fileName(kind, pdfName || '고객', isoDate(build.m.dateLabel));
     window.__lastPdf = { kind, watermark: !!watermark, pages: build.pages.length, filename, idMark, includeName, sample: samplePdf };
     return { blob, filename, pages: build.pages.length, overflow, ms: Math.round(performance.now() - started), model: build.m, watermark, idMark, includeName, nameExcluded: !includeName, sample: samplePdf };
   }
   window.BojangApp = {
-    buildPdfBlob, doPdf, state, analyze, cursorModel: model, applyImport, switchView, renderAllInputs,
+    buildPdfBlob, doPdf, ask, state, analyze, cursorModel: model, applyImport, switchView, renderAllInputs,
     /* v5.9 */ newConsult: resetConsult, loadSample: loadSampleConsult, renderHistory, openMoreMenu,
     /* v6.0 */ startNewConsult,
     /* v6.2 — 샘플 체험 모드 */
@@ -1600,6 +1610,16 @@
       window.BojangPlan.openPaywall(kind === 'advisor' ? 'pdf30' : 'pdf10');
       return;
     }
+    /* v7.5.3 — 30장은 설계사용 본입니다. 고객에게 그대로 건네지 않도록 저장 전에 한 번 확인합니다. */
+    if (kind === 'advisor') {
+      const ok = await ask({
+        title: '설계사용 30장 플랜 — 저장할까요?',
+        body: '이 PDF는 상담 중 설계사가 보는 <b>설계사용 본</b>입니다(판독 순서·예상 반론·화법 포함). 고객에게 건네는 자료는 <b>1장 요약</b>이나 <b>10장 상세</b>를 쓰고, 이 파일은 상담이 끝난 뒤 보관만 하세요.',
+        ok: '설계사용 · 저장 계속',
+        cancel: '취소'
+      });
+      if (!ok) return;
+    }
     const btn = $(`.pdf-btn[data-pdf="${kind}"]`);
     if (btn) btn.disabled = true;
     overlay(true, `${PDF_LABEL[kind]} PDF 생성 중`, '페이지를 그리는 중…', 0.02);
@@ -1615,6 +1635,38 @@
     } finally {
       if (btn) btn.disabled = false;
     }
+  }
+
+  /* v7.5.3 — 한 번 묻고 결과를 약속으로 돌려주는 확인 모달(가림 모드 진입·설계사용 PDF 저장).
+     native confirm 은 모바일 브라우저에서 문구가 잘리고 화면 낭독기에서 읽히지 않아 앱 안 모달을 씁니다. */
+  function ask(o) {
+    const box = $('#ask-modal');
+    if (!box) return Promise.resolve(true);
+    o = o || {};
+    $('#ask-title').textContent = o.title || '확인';
+    $('#ask-body').innerHTML = o.body || '';
+    $('#ask-ok').textContent = o.ok || '계속';
+    $('#ask-cancel').textContent = o.cancel || '취소';
+    box.hidden = false;
+    return new Promise((resolve) => {
+      const done = (v) => {
+        box.hidden = true;
+        $('#ask-ok').removeEventListener('click', onOk);
+        $('#ask-cancel').removeEventListener('click', onNo);
+        box.removeEventListener('click', onBg);
+        document.removeEventListener('keydown', onKey);
+        resolve(v);
+      };
+      const onOk = () => done(true);
+      const onNo = () => done(false);
+      const onBg = (e) => { if (e.target === box) done(false); };
+      const onKey = (e) => { if (e.key === 'Escape') done(false); };
+      $('#ask-ok').addEventListener('click', onOk);
+      $('#ask-cancel').addEventListener('click', onNo);
+      box.addEventListener('click', onBg);
+      document.addEventListener('keydown', onKey);
+      setTimeout(() => { try { $('#ask-ok').focus(); } catch (e) { /* noop */ } }, 30);
+    });
   }
 
   async function deliver(blob, filename, kind, out) {

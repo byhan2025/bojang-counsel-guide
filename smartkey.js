@@ -1541,6 +1541,28 @@
     originals: typeof WeakMap === 'function' ? new WeakMap() : null,
 
     setEnabled(on) {
+      /* v7.5.3 — 가림 모드를 켜는 순간 한 번 안내합니다(고객 앞에서 켜는 모드라 무엇이 가려지는지 확인).
+         끄는 것은 바로 반영합니다. 앱이 없거나 묻지 못하는 상황이면 종전처럼 즉시 적용합니다. */
+      if (on && !this.enabled()) {
+        const ask = root.BojangApp && root.BojangApp.ask;
+        if (typeof ask === 'function') {
+          ask({
+            title: '가림 모드를 켤까요?',
+            body: '고객과 함께 화면을 볼 때 쓰는 모드입니다. 지금부터 <b>화면·입력창·PDF</b>에서 고객명이 가려지고, 생년월일·상령일(D-day)·연락처도 함께 가려집니다. 고객 앞에서가 아니라면 그대로 두셔도 됩니다.',
+            ok: '가림 모드 켜기',
+            cancel: '취소'
+          }).then((ok) => {
+            if (ok) this.applyEnabled(true);
+            /* 취소하면 설정 체크박스를 실제 상태(꺼짐)로 되돌립니다 */
+            else { const t = $('#sk-pref-privacy'); if (t) t.checked = this.enabled(); }
+          });
+          return null;
+        }
+      }
+      return this.applyEnabled(on);
+    },
+
+    applyEnabled(on) {
       const p = prefsSet({ privacy: !!on });
       this.refresh();
       /* v7.5.2 — 고객 화면(덱)은 가림 모드를 렌더 서명에 넣어 두었으므로, 토글하면 즉시 다시 그립니다. */

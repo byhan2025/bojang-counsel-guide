@@ -31,7 +31,7 @@
   const FALLBACK_DX = {
     brain: [
       { key: 'vascular', label: '뇌혈관질환 진단비', codes: 'I60~I69', hint: '가장 넓은 범위 · 후유증(I69) 포함', rec: 2000, factor: 1, core: true },
-      { key: 'stroke', label: '뇌졸중 진단비', codes: 'I60~I63·I65~I66', hint: '뇌경색(I63) 포함', rec: 2000, factor: 1, part: 0.5 },
+      { key: 'stroke', label: '뇌졸중 진단비', codes: 'I60~I63·I65~I66', hint: '뇌경색(I63) 포함 · I65·I66은 대뇌동맥 폐쇄·협착(표준분류: I65 비경색성·I66 경색성)', rec: 2000, factor: 1, part: 0.5 },
       { key: 'bleed', label: '뇌출혈 진단비', codes: 'I60~I62', hint: '가장 좁은 범위 · 뇌경색 제외', rec: 1000, factor: 0.5, part: 0.3 }
     ],
     heart: [
@@ -1459,6 +1459,33 @@
       dateLabel: (state.client && state.client.dateLabel) || ''
     };
     result.conclusion = conclusion(state, result);
+    /* v7.5.3 — 1순위는 한 엔진에서만 나옵니다.
+       1장 요약 PDF·10장 상세·고객용 30장 덱·설계사용 30장 플랜북이 서로 다른 1순위를 보이던 문제를 고칩니다.
+       기준은 BojangPriority(터치 우선순위 엔진) 하나입니다 — 충족도·상담가중·시급·실효·난이도를 합친 점수 순서.
+       · m.first     : 엔진 1순위 행(충족도 95% 이상 HOLD는 제외) — 예전엔 PRIORITY 배열 순서의 첫 미충족 항목이었습니다.
+       · m.rowsPri   : 엔진 순서로 정렬한 행 목록(각 행에 priRank = 엔진 순위)
+       · m.needList  : 엔진 순서로 정렬한 보완 후보(행 레벨 기준은 그대로 — 개수 표기가 바뀌지 않게)
+       · m.steps     : 보완 단계의 대상 나열도 같은 순서 */
+    (function unifyPriority() {
+      const PE = root.BojangPriority;
+      if (!PE || typeof PE.allocation !== 'function') return;
+      let pri = null;
+      try { pri = PE.allocation(result); } catch (e) { pri = null; }
+      if (!pri || !pri.order || !pri.order.length) return;
+      const byKey = {};
+      rows.forEach((r) => { byKey[r.item.key] = r; });
+      pri.order.forEach((e) => {
+        const r = byKey[e.key];
+        if (r) { r.priRank = e.order; r.pri = e; }
+      });
+      const ordered = pri.order.map((e) => byKey[e.key]).filter(Boolean);
+      result.priority = pri;
+      result.rowsPri = ordered;
+      result.needList = ordered.filter((r) => r.r.level !== 'ok');
+      result.first = (pri.first && byKey[pri.first.key]) || null;
+      result.steps = steps(state, ordered);
+      result.conclusion = conclusion(state, result);
+    })();
     return result;
   }
 
@@ -1569,11 +1596,12 @@
     return ok;
   }
 
-  /* 결과 화면 최상단 한 문장 결론 — 보완 후보 개수와 1순위를 함께 */
+  /* 결과 화면 최상단 한 문장 결론 — 보완 후보 개수와 1순위를 함께
+     v7.5.3 — 1순위는 m.first(우선순위 엔진)를 그대로 씁니다. */
   function conclusion(state, m) {
     const rows = (m && m.rows) || [];
-    const need = rows.filter((x) => x.r.level !== 'ok');
-    const first = need[0] || null;
+    const need = (m && m.needList) ? m.needList : rows.filter((x) => x.r.level !== 'ok');
+    const first = (m && m.first) || need[0] || null;
     const n = need.length;
     const score = m ? m.score : 0;
     let text;

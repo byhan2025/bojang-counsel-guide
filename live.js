@@ -150,7 +150,7 @@
     h += `<div class="live-card"><div class="live-list">
       <div class="live-li"><i></i><span><b>① 한 칸</b> — ${f && f.gaps[0] ? `${f.gaps[0].label} ${won(f.gaps[0].need)}만원 부족` : '금액은 기준선 이상'}</span></div>
       <div class="live-li"><i></i><span><b>② 범위·코드</b> — ${rangeLine(m)}</span></div>
-      <div class="live-li"><i></i><span><b>③ 재원·제도</b> — ${(S.flags || {}).savings ? '적립·중복 특약 재배치부터' : `실손 ${S.silson === 'none' ? '없음' : S.silson + '세대'} · 산정특례·상한제 확인`}</span></div>
+      <div class="live-li"><i></i><span><b>③ 재원·제도</b> — ${(S.flags || {}).savings ? '적립·중복 특약 재배치부터 · ' : ''}실손 ${S.silson === 'none' ? '없음' : S.silson + '세대'} · 산정특례 5% · 희귀·중증난치 7%(2026-12-01 시행) · 상한제 확인</span></div>
     </div></div>`;
     h += `<div class="live-sub">5대 판정 — 이 고객 순서</div>`;
     (plan ? plan.order : m.rows.map((r) => ({ key: r.item.key, name: r.item.name, pct: r.pct, hold: false, row: r, order: r.item.rank }))).forEach((e) => {

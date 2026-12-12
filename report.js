@@ -151,6 +151,13 @@
      ========================================================= */
   const mix = (K.mix || ((a) => a));
 
+  /* v7.5.3 — '담당자 / 담당 컨설턴트'처럼 역할어가 두 번 찍히지 않도록 이름만 떼어 냅니다 */
+  function personName(m) {
+    const raw = String((m && m.client && m.client.consultant) || '').trim();
+    const s = raw.replace(/^담당\s*/, '').trim();
+    return s || '컨설턴트';
+  }
+
   function brandInfo(m) {
     let b = null;
     try { b = (root.BojangBrand && root.BojangBrand.get) ? root.BojangBrand.get() : null; } catch (e) { b = null; }
@@ -159,7 +166,7 @@
       name: b.name || '보장분석 라이프 리포트',
       slogan: b.slogan || '',
       title: b.title || '보험설계사',
-      consultant: b.consultant || (m && m.client ? m.client.consultant : '') || '담당자',
+      consultant: String(b.consultant || '').replace(/^담당\s*/, '').trim() || personName(m),
       phone: b.phone || '',
       kakao: b.kakao || ''
     };
@@ -436,7 +443,7 @@
     const tail = (f && f.gaps.length)
       ? ` ${f.gaps[0].label} 기준 ${won(f.gaps[0].need)}만원을 먼저 채우면 이 한 칸이 채워집니다.`
       : ' 세부 담보의 코드·지급 횟수를 확인하는 것이 다음 순서입니다.';
-    return `${m.client.name}님은 ${m.score}점(${m.letter})으로, 지금은 보장을 늘리는 단계가 아니라 배분을 바꾸는 단계입니다. ${f ? `${f.item.rank}순위 ${f.item.name}(${f.pct}%)부터` : ''}${tail}`;
+    return `${m.client.name}님은 ${m.score}점(${m.letter})으로, 지금은 보장을 늘리는 단계가 아니라 배분을 바꾸는 단계입니다. ${f ? `1순위 ${f.item.name}(${f.pct}%)부터` : ''}${tail}`;
   }
 
   function clientBar(s, m, y) {
@@ -444,7 +451,7 @@
       ['고객명', m.client.name],
       ['생년월일', m.client.birth ? `${m.client.birth}${m.client.insuranceAge != null ? ` (보험나이 ${m.client.insuranceAge}세)` : ''}` : `연령대 ${m.state.age}대`],
       ['상담일', m.dateLabel || '-'],
-      ['담당자', m.client.consultant]
+      ['담당자', personName(m)]
     ];
     const w = s.CW, cw = w / 4;
     s.rect(s.ML, y, w, 34, { fill: C.sky2, r: 5, stroke: C.line });
@@ -492,7 +499,7 @@
     const fx = s.W - s.MR - 92;
     s.text('먼저 채울 곳', fx, y + 13, { size: 6.2, weight: 700, color: C.heroInk });
     if (m.first) {
-      s.text(`${m.first.item.rank}순위 ${m.first.item.name}`, fx, y + 24, { size: 11, weight: 800, color: C.heroGold });
+      s.text(`1순위 ${m.first.item.name}`, fx, y + 24, { size: 11, weight: 800, color: C.heroGold });
       s.text(`${m.first.pct}% · ${m.first.label}`, fx, y + 40, { size: 6.8, weight: 600, color: '#fff' });
       if (m.first.gaps.length) s.text(`보완 후보 ${won(m.first.gaps[0].need)}만원`, fx, y + 50, { size: 6.8, weight: 700, color: C.heroWarn });
     } else {
@@ -518,11 +525,11 @@
     ];
     heads.forEach((h) => s.text(h[0], h[1], y + 5, { size: 6.2, weight: 700, color: '#fff', align: h[2] }));
     let cy = y + headH;
-    m.rows.forEach((row, i) => {
+    (m.rowsPri || m.rows).forEach((row, i) => {
       s.rect(s.ML, cy, w, rowH, { fill: i % 2 ? C.sky2 : '#fff' });
       s.line(s.ML, cy + rowH, s.ML + w, cy + rowH, { color: C.line2 });
-      // 순위
-      s.iconCircle(s.ML + 13, cy + rowH / 2, 7.2, { fill: C.navy, num: row.item.rank, size: 6.8, color: '#fff' });
+      // 순위 — v7.5.3 우선순위 엔진 순서(priRank)
+      s.iconCircle(s.ML + 13, cy + rowH / 2, 7.2, { fill: C.navy, num: row.priRank || row.item.rank, size: 6.8, color: '#fff' });
       s.text(row.item.name, s.ML + 24, cy + rowH / 2 - 4, { size: 8.4, weight: 800, color: C.navy });
       // 현재
       s.text(shortSummary(row, m), s.ML + rankW + 6, cy + rowH / 2 - 3.6, { size: 6.4, weight: 500, color: C.ink2 });
@@ -885,7 +892,7 @@
       s.text(`${m.client.name}님의 보장을 한 장으로 정리했습니다`, s.ML, 106, { size: 8, weight: 500, color: C.ink2 });
       s.rect(s.W - s.MR - 96, 79, 96, 30, { fill: C.sky, r: 4 });
       s.text('보완 우선', s.W - s.MR - 88, 85, { size: 5.8, weight: 700, color: C.blue });
-      s.text(m.first ? `${m.first.item.rank}순위 ${m.first.item.name}` : '구조 유지', s.W - s.MR - 88, 94, { size: 10, weight: 800, color: C.navy });
+      s.text(m.first ? `1순위 ${m.first.item.name}` : '구조 유지', s.W - s.MR - 88, 94, { size: 10, weight: 800, color: C.navy });
 
       let y = clientBar(s, m, 120);
       y = gradeHero(s, m, y + 8, 88);
@@ -894,14 +901,14 @@
       y = s.sectionHead(s.ML, y + 12, s.CW, null, '핵심 보장 요약', '가장 먼저 확인할 다섯 줄');
 
       // 5줄 요약표
-      const rows = m.rows.map((r) => {
+      const rows = (m.rowsPri || m.rows).map((r) => {
         const p = PK(r, r.item.parts[0].key);
         /* v7.5.2 — 간병비는 일반·요양을 같은 기준으로 보여 줍니다.
            (예전엔 현재 '10만원'·권장 '10만원'인데 부족분 '+6만원'이 나와 숫자가 모순됐습니다 —
             부족분은 요양병원 칸에서 생긴 값이었습니다.) */
         if (r.item.key === 'care') {
           const dP = PK(r, 'daily'), nP = PK(r, 'nDaily');
-          return [`${r.item.rank}. ${r.item.name}`,
+          return [`${r.priRank || r.item.rank}. ${r.item.name}`,
             { text: `일반 ${won(dP.val)} · 요양 ${nP.val ? won(nP.val) : '없음'}`, weight: 600 },
             { text: `일반 ${won(dP.rec)} · 요양 ${won(nP.rec)}`, color: C.muted },
             { text: r.label, badge: r.level, align: 'center' },
@@ -914,7 +921,7 @@
         const tgt = p.type === 'amount' ? `권장 ${won(p.rec)}만원`
           : p.type === 'dxset' ? `권장 ${won(p.rec)}만원`
             : (p.type === 'scale' ? (REC_SCOPE[r.item.key] || (p.option ? p.option.label : '—')) : (p.part && p.part.options ? (p.part.options[p.part.options.length - 1].label) : '—'));
-        return [`${r.item.rank}. ${r.item.name}`, { text: cur, weight: 600 }, { text: tgt, color: C.muted }, { text: r.label, badge: r.level, align: 'center' }, { text: r.gaps.length ? `+${won(r.gaps.reduce((a, g) => a + g.need, 0))}만원` : '—', color: r.gaps.length ? C.red : C.muted, weight: 700 }];
+        return [`${r.priRank || r.item.rank}. ${r.item.name}`, { text: cur, weight: 600 }, { text: tgt, color: C.muted }, { text: r.label, badge: r.level, align: 'center' }, { text: r.gaps.length ? `+${won(r.gaps.reduce((a, g) => a + g.need, 0))}만원` : '—', color: r.gaps.length ? C.red : C.muted, weight: 700 }];
       });
       y = s.table(s.ML, y, s.CW, ['우선순위', '현재 보장', '권장 기준', '상태', '보완 후보'], rows, {
         widths: [86, 128, 128, 96, 77], size: 6.8, rowH: 16.5, align: ['left', 'left', 'left', 'center', 'right']
@@ -951,7 +958,7 @@
       });
       y += 42;
       y = noteStrip(s, y + 4, `※ 이 리포트의 점수·권장선은 상담 보조용 자체 산식입니다. 통계는 통계청 2024 · 중앙암등록본부 2023 · 중앙심뇌혈관질환센터 2023 · 건보공단 2025 공표 수치이며, 실제 지급 여부와 금액은 가입하신 상품의 약관과 증권이 기준입니다.`, { size: 6.2 });
-      s.footer({ left: `${m.client.name}님 보장분석 요약 · ${m.dateLabel} · ${m.client.consultant}`, right: 'LIFE REPORT', brandSlogan: true });
+      s.footer({ left: `${m.client.name}님 보장분석 요약 · ${m.dateLabel} · 담당 ${personName(m)}`, right: 'LIFE REPORT', brandSlogan: true });
     };
   }
 
@@ -981,6 +988,14 @@
     const raw = String((m && m.client && m.client.consultant) || '').trim();
     if (!raw) return '담당 설계사';
     return /^담당/.test(raw) ? raw : '담당 ' + raw;
+  }
+
+  /* v7.5.3 — 담보 이름 앞 순위 표기(함수) — 1순위 엔진에서 가져옵니다 */
+  function cancerPriLabel(m) {
+    const r = (m && m.rows || []).find((x) => x.item.key === 'cancer');
+    if (!r) return 'HOLD';
+    if (r.pri && r.pri.hold) return '유지 점검';
+    return `${(r.priRank || r.item.rank)}순위`;
   }
 
   function detailPages(m) {
@@ -1067,7 +1082,7 @@
       s.text('오늘의 결론', s.ML, y, { size: 9.4, weight: 800, color: C.navy });
       y += 14;
       const kpis = [
-        { k: '먼저 채울 곳', v: m.first ? `${m.first.item.rank}순위 ${m.first.item.name}` : '구조 유지', s: m.first ? `${m.first.pct}% · ${m.first.label}` : '금액 조정 단계' },
+        { k: '먼저 채울 곳', v: m.first ? `1순위 ${m.first.item.name}` : '구조 유지', s: m.first ? `${m.first.pct}% · ${m.first.label}` : '금액 조정 단계' },
         { k: '보완이 필요한 항목', v: `${m.needList.length}개`, s: m.needList.length ? m.needList.map((x) => x.item.name).join(' · ') : '없음' },
         { k: '이번 상담의 결론', v: ownerActionLine(m), s: `월 ${won(m.premium)}만원 안에서 배분부터 조정` }
       ];
@@ -1149,7 +1164,7 @@
       y += 178;
       y = s.sectionHead(s.ML, y, s.CW, '01', '핵심 진단 3가지', '이 세 문장이 상담의 뼈대입니다');
       const diag = [];
-      if (m.thinnest) diag.push({ t: `${m.thinnest.item.rank}순위 ${josa(m.thinnest.item.name, '이가')} 충족도 ${m.thinnest.pct}%로 가장 얇습니다`, d: `${m.thinnest.label} · ${m.thinnest.summary}${m.thinnest.gaps.length ? ` — ${m.thinnest.gaps[0].label} 기준 ${won(m.thinnest.gaps[0].need)}만원 부족` : ''}`, tone: 'gap' });
+      if (m.thinnest) diag.push({ t: `충족도가 가장 낮은 축은 ${josa(m.thinnest.item.name, '이가')} ${m.thinnest.pct}%입니다`, d: `${m.thinnest.label} · ${m.thinnest.summary}${m.thinnest.gaps.length ? ` — ${m.thinnest.gaps[0].label} 기준 ${won(m.thinnest.gaps[0].need)}만원 부족` : ''}`, tone: 'gap' });
       diag.push({ t: `보완이 필요한 항목 ${m.needList.length}개`, d: m.needList.length ? m.needList.map((x) => `${x.item.name}(${x.pct}%)`).join(' · ') : '없음 — 금액 조정 단계로 넘어갑니다', tone: 'need' });
       diag.push({ t: m.state.silson === 'none' ? '실손 공백 — 의료비 기본축이 비어 있습니다' : `실손 ${m.state.silson === '5' ? '5' : m.state.silson}세대 · 갱신형 ${m.state.flags.renew ? '중심' : '없음'}`, d: m.state.silson === 'none' ? '진단비보다 실손을 먼저 세워야 합니다.' : (m.state.silson === '1' || m.state.silson === '2' ? '2026년 11월 선택형 할인 특약·5세대 전환 두 갈래를 같은 표에 놓고 비교합니다.' : '구조와 한도를 확인하고 유지 여부를 판단합니다.'), tone: m.state.silson === 'none' ? 'gap' : 'info' });
       const dw = (s.CW - 16) / 3;
@@ -1184,8 +1199,8 @@
       y = noteStrip(s, y + 4, `${m.state.age}대 권장 기준선(상담 보조) — 암 ${won(recAge('cancer'))} · 뇌 ${won(recAge('brain'))} · 심장 ${won(recAge('heart'))} · 수술 ${won(recAge('surgery'))} · 간병 일당 ${won(recAge('care'))}만원. 같은 금액이라도 직업·가족력·실손 세대에 따라 판단이 달라집니다.`, { size: 6.1, fill: C.tint2, accent: C.navy2 });
 
       y = s.sectionHead(s.ML, y + 12, s.CW, '03', '5대 판정 요약', '이 표만 보셔도 순서가 보입니다');
-      const rows5 = m.rows.map((r) => [
-        { text: `${r.item.rank}. ${r.item.name}`, weight: 700, color: C.navy },
+      const rows5 = (m.rowsPri || m.rows).map((r) => [
+        { text: `${r.priRank || r.item.rank}. ${r.item.name}`, weight: 700, color: C.navy },
         r.summary,
         { text: `${r.pct}%`, weight: 700, color: TONE_COLOR[r.level] },
         { text: r.label, badge: r.level, align: 'center' },
@@ -1252,7 +1267,7 @@
     P.push(function (s) {
       let y = H(s, 4, '보장 밸런스 그래프', '네 개의 축으로 나누어 보면 어디가 얇은지 바로 보입니다. 축은 상담 보조용 자체 산식입니다.');
       const axesSets = [
-        { t: '① 5대 핵심 우선순위', note: '5대 담보를 같은 눈금으로 놓고 가장 얇은 곳부터 봅니다.', a: m.rows.map((r) => ({ label: r.item.name, value: r.r.fill })) },
+        { t: '① 5대 핵심 우선순위', note: '5대 담보를 같은 눈금으로 놓고 우선순위 엔진 순서로 봅니다.', a: (m.rowsPri || m.rows).map((r) => ({ label: r.item.name, value: r.r.fill })) },
         { t: '② 진단비 축', note: '진단비가 얇으면 치료 중 소득 공백을 메우지 못합니다.', a: [PK(m.rows[0], 'general'), PK(m.rows[0], 'similar'), PK(m.rows[0], 'treatment'), PK(m.rows[1], 'dx'), PK(m.rows[2], 'dx')].map((p, i) => ({ label: ['일반암', '유사암', '치료비', '뇌', '심장'][i], value: p.fill })) },
         { t: '③ 의료비·수술·입원', note: '수술·치료비는 진단비와 별도 계약입니다.', a: [PK(m.rows[3], 'disease15'), PK(m.rows[3], 'diseaseNdae'), PK(m.rows[3], 'diseaseNonPay'), PK(m.rows[1], 'treat'), PK(m.rows[2], 'treat')].map((p, i) => ({ label: ['질병1~5종', 'N대', '비급여', '뇌치료3종', '심장치료3종'][i], value: p.fill })) },
         { t: '④ 간병·노후·기타', note: '노후에 가장 오래 나가는 돈이 이 축입니다.', a: [PK(m.rows[4], 'daily').fill, PK(m.rows[4], 'family').fill, PK(m.rows[4], 'ltc').fill, m.state.silson === 'none' ? 0 : 1, m.state.cov.cancer.recur ? 1 : 0].map((v, i) => ({ label: ['간병일당', '가족간병', '장기요양', '실손', '재진단'][i], value: v })) }
@@ -1281,7 +1296,7 @@
 
     /* 05 암 */
     P.push(function (s) {
-      let y = H(s, 5, '1순위 · 암 정밀 분석', '암은 진단비(목돈)와 치료비(장기)를 나눠 봅니다. 이 페이지에서 두 축을 모두 확인합니다.');
+      let y = H(s, 5, `${cancerPriLabel(m)} 암 정밀 분석`, '암은 진단비(목돈)와 치료비(장기)를 나눠 봅니다. 이 페이지에서 두 축을 모두 확인합니다.');
       const cr = m.rows[0];
       const tparts = PK(cr, 'treatment');
       const tsubs = tparts.subs || [];
@@ -1339,7 +1354,7 @@
       y = warnStrip(s, y + 4, 'cancer');
       /* v5.6 — 증권 직접 기재 담보 (실제 특약명·금액 그대로) */
       y = customBox(s, y + 4, customOf(m, 'cancer'), { accent: C.blue, title: '증권 직접 기재 담보 — 암 (증권 담보명 그대로)' });
-      s.footer({ left: `${m.client.name}님 · 1순위 암`, right: '05 / 10' });
+      s.footer({ left: `${m.client.name}님 · ${cancerPriLabel(m)} 암`, right: '05 / 10' });
     });
 
     /* 06 뇌·심장 */
@@ -1356,7 +1371,7 @@
         const x = s.ML + gi * (half + 8);
         s.rect(x, y, half, 146, { fill: gi ? C.tint : C.tint2, r: 6, stroke: C.line });
         s.text(title, x + 12, y + 10, { size: 10, weight: 800, color: accent });
-        s.text(`${row.item.rank}순위`, x + half - 12, y + 12, { size: 6, weight: 700, color: C.muted, align: 'right' });
+        s.text(`${row.priRank || row.item.rank}순위`, x + half - 12, y + 12, { size: 6, weight: 700, color: C.muted, align: 'right' });
         const cy = y + 78;
         const rr = [40, 29, 17];
         labels.forEach((lb, i) => {
@@ -1417,7 +1432,7 @@
       });
       y = noteStrip(s, y + 6, (bdx.gapWarn ? '⚠ 뇌혈관질환 진단비가 0원입니다 — 뇌경색(I63)은 뇌졸중 금액만, 뇌혈관 후유증(I69)은 지급되지 않습니다. ' : '')
         + (hdx.gapWarn ? '⚠ 허혈성심장질환 진단비가 0원입니다 — 협심증(I20)·스텐트 시술이 지급되지 않습니다. ' : '')
-        + '안쪽 담보는 바깥 담보에 포함되고, 진단 시 금액이 합산됩니다. 실제 지급은 담보명·코드·지급 조건으로 확인합니다.', { size: 5.7 });
+        + '안쪽 담보는 바깥 담보에 포함되고, 진단 시 금액이 합산됩니다. 표준분류(KCD)상 I65는 뇌경색을 일으키지 않은 대뇌동맥 협착, I66은 뇌경색을 일으킨 협착이라 I65·I66 포함 여부는 상품별입니다. 실제 지급은 담보명·코드·지급 조건으로 확인합니다.', { size: 5.7 });
       /* v5.7 — 뇌·심장 불완전판매 방지 경고 */
       y = warnStrip(s, y + 3, 'brain');
       /* v5.6 — 증권 직접 기재 담보(통합형/개별형)를 해당 페이지에 표시 */
@@ -2429,7 +2444,7 @@
       y = s.para(PR.NOTE, s.ML, y, s.CW, { size: 6.0, color: C.ink2, lh: 1.4 });
       y += 3;
       /* v7.5.1 — 고객용 5축 순위와 이 장의 터치 순위 관계를 병기 */
-      y = s.para('고객용 3장 순위는 5축(충족도·지출) 기준이고, 이 장은 상담가중·시급·실효·난이도를 더한 값입니다.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
+      y = s.para('고객용 3장 순위도 이 30장 플랜북과 같은 엔진(5축 충족도 + 상담가중·시급·실효·난이도)으로 계산합니다. 1장·10장 PDF, 고객용 덱의 1순위도 모두 같은 값입니다.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
       y += 3;
       if (y < s.limit - 22) s.para('순서를 바꾸는 신호 — ① 고객이 먼저 특정 담보를 걱정하면 그 담보를 앞으로 ② 청구 질문이 나오면 그 코드 페이지를 먼저 ③ 증권에서 다른 공백이 확인되면 그 항목으로 교체. 순서는 참고값이고 판단은 설계사가 합니다.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
       foot(s, no, '터치 로드맵');
@@ -2455,9 +2470,9 @@
       const rx = s.ML + 182, rw = s.CW - 182;
       s.rect(rx, y, rw, 112, { fill: C.hero, r: 6 });
       s.text('3초 결론', rx + 12, y + 9, { size: 6.2, weight: 700, color: C.heroInk });
-      const f = plan.first, tn = m.thinnest;
+      const f = plan.first;
       s.para(`${m.client.name}님은 ${m.letter}등급(${m.score}점)이고, 오늘 먼저 확인할 항목은 ${f ? `${f.name}(${f.pct}%)` : '없음 — 유지 점검'}입니다. ` +
-        `${tn && (!f || tn.item.key !== f.key) ? `가장 얇은 항목은 ${tn.item.name} ${tn.pct}%입니다. ` : ''}나머지는 유지하면서 한 칸씩 채웁니다.`,
+        `${plan.second ? `다음 순서는 ${plan.second.name} ${plan.second.pct}%입니다. ` : ''}나머지는 유지하면서 한 칸씩 채웁니다.`,
         rx + 12, y + 20, rw - 24, { size: 8.6, weight: 600, color: '#fff', lh: 1.45 });
       s.text(`${m.needList.length}개 보완 후보 · 월 ${fund(m.premium)}`, rx + 12, y + 92, { size: 6.4, weight: 600, color: C.heroOk });
       y += 122;
@@ -2611,9 +2626,10 @@
        06 제도 활용
        ========================================================= */
     P.push(function (s, no) {
-      let y = head(s, no, 'SYSTEM', '보험 밖에서 새는 돈 — 제도 4종', '제도로 기본을 받고, 제도가 못 메우는 칸을 보험으로 맞춥니다. 판정이 아니라 확인 안내입니다.');
+      let y = head(s, no, 'SYSTEM', '보험 밖에서 새는 돈 — 제도 5종', '제도로 기본을 받고, 제도가 못 메우는 칸을 보험으로 맞춥니다. 판정이 아니라 확인 안내입니다.');
       const cw = (s.CW - 10) / 2;
-      E.SYSTEM.forEach((it, i) => {
+      /* v7.5.3 — 희귀·중증난치 산정특례 7%(2026-12-01 시행)를 제도 팩에 넣어 카드·표·화면에 함께 보입니다 */
+      E.SYSTEM.slice(0, 4).forEach((it, i) => {
         const x = s.ML + (i % 2) * (cw + 10), cy = y + Math.floor(i / 2) * 84;
         s.rect(x, cy, cw, 78, { fill: i === 0 ? C.tint : '#fff', r: 5, stroke: C.line });
         s.text(it.title, x + 10, cy + 7, { size: 7.6, weight: 800, color: C.navy });
@@ -2623,7 +2639,18 @@
         s.para(`한계 — ${it.limit}`, x + 10, cy + 54, cw - 20, { size: 5.4, weight: 600, color: C.red, lh: 1.3 });
         s.text(`출처 ${it.src}`, x + 10, cy + 69, { size: 4.6, color: C.muted });
       });
-      y += 176;
+      const extraSys = E.SYSTEM.slice(4);
+      extraSys.forEach((it, k) => {
+        const cy = y + 168 + k * 46;
+        s.rect(s.ML, cy, s.CW, 44, { fill: C.tint2, r: 5, stroke: C.line });
+        s.text(it.title, s.ML + 10, cy + 6, { size: 7.6, weight: 800, color: C.navy });
+        s.text(it.rate, s.ML + s.CW - 10, cy + 4, { size: 12, weight: 800, color: C.blue, align: 'right' });
+        s.text(it.when, s.ML + 130, cy + 7, { size: 5.8, weight: 600, color: C.blue });
+        s.para(it.body, s.ML + 10, cy + 18, s.CW - 160, { size: 5.6, color: C.ink2, lh: 1.3 });
+        s.para(`한계 — ${it.limit}`, s.ML + 10, cy + 33, s.CW - 20, { size: 5.2, weight: 600, color: C.red, lh: 1.25 });
+        s.text(`출처 ${it.src}`, s.ML + s.CW - 10, cy + 34, { size: 4.4, color: C.muted, align: 'right' });
+      });
+      y += 176 + extraSys.length * 46;
       y = blockTitle(s, y, '같은 1,000만원은 누구 몫인가', '급여·비급여·실손·정액담보의 경계');
       s.stacked(s.ML, y, s.CW, 18, E.STACK.map((x, i) => ({ value: Math.max(0.5, x.value), color: C[E.STACK[i].color] || C.blue })), { showLabel: true, lightFrom: 0 });
       y += 22;
@@ -2635,11 +2662,11 @@
       });
       y += 24;
       y = s.table(s.ML, y, s.CW, ['제도', '적용', '한계', '보험의 자리'], E.SYSTEM.map((it) => [
-        { text: it.title, weight: 800, color: C.navy }, it.when, { text: it.limit, color: C.red }, it.key === 'special' ? '비급여·소득 공백' : it.key === 'cap' ? '비급여·상급병실' : it.key === 'ltc' ? '본인부담 15~20%' : '가구 기준·사후'
+        { text: it.title, weight: 800, color: C.navy }, it.when, { text: it.limit, color: C.red }, it.key === 'special' || it.key === 'rare' ? '비급여·소득 공백' : it.key === 'cap' ? '비급여·상급병실' : it.key === 'ltc' ? '본인부담 15~20%' : '가구 기준·사후'
       ]), { widths: [112, 150, 170, 83], size: 5.8, rowH: 15, align: ['left', 'left', 'left', 'left'] });
       y += 6;
       const f = plan.first;
-      if (y < s.limit - 40) y = noteStrip(s, y, `${m.client.name}님은 실손 ${m.state.silson === 'none' ? '이 없어 입원 기본축부터' : m.state.silson + '세대'}이고, 지금 먼저 확인할 항목은 ${f ? `${f.name}(${f.pct}%)` : '없음'}입니다. 제도 4종은 "병원비가 0이 된다"가 아니라 "급여는 줄고 비급여·소득은 남는다"를 설명하는 재료입니다.`, { size: 6.0 });
+      if (y < s.limit - 40) y = noteStrip(s, y, `${m.client.name}님은 실손 ${m.state.silson === 'none' ? '이 없어 입원 기본축부터' : m.state.silson + '세대'}이고, 지금 먼저 확인할 항목은 ${f ? `${f.name}(${f.pct}%)` : '없음'}입니다. 제도 5종은 "병원비가 0이 된다"가 아니라 "급여는 줄고 비급여·소득은 남는다"를 설명하는 재료입니다.`, { size: 6.0 });
       y += 8;
       y = blockTitle(s, y, '제도 신청 순서 — 놓치면 환급도 놓칩니다', '진단·퇴원 직후에 움직입니다');
       const steps3 = [
@@ -2659,10 +2686,11 @@
         y = blockTitle(s, y, '제도별 준비물·신청처', '퇴원 전에 챙기면 환급이 빨라집니다');
         y = s.table(s.ML, y, s.CW, ['제도', '준비물', '신청처'], [
           ['산정특례', '산정특례 등록신청서(의사 서명)', '병원 대행 또는 공단 지사'],
+          ['희귀·중증난치', '등록신청서 + 희귀질환 입증자료(진단서·검사결과)', '병원 대행 또는 공단 지사 — 2026-12-01부터 7%'],
           ['본인부담상한제', '연간 진료비 영수증·세부내역서', '공단 사후환급(다음 해 8월경)'],
           ['장기요양', '장기요양인정신청서·의사소견서', '공단 지사 · 등급판정위원회'],
           ['재난적의료비', '가구 소득·재산 증빙, 진료비 내역', '공단·심사 후 지원']
-        ].map((r) => [{ text: r[0], weight: 700, color: C.navy }, r[1], { text: r[2], color: C.ink2 }]), { widths: [84, 236, 195], size: 5.8, rowH: 17, align: ['left', 'left', 'left'] });
+        ].map((r) => [{ text: r[0], weight: 700, color: C.navy }, r[1], { text: r[2], color: C.ink2 }]), { widths: [84, 236, 195], size: 5.8, rowH: 15, align: ['left', 'left', 'left'] });
       }
       y += 4;
       foot(s, no, '제도 활용');
@@ -2829,6 +2857,8 @@
         ['일반암 면책', '가입 후 90일 (계약일 + 90일)', m.client.ageDay ? `계약일 확인 필요 · 상령일 ${ageShort(m)}` : '계약일 입력 시 D-day 계산'],
         ['1년 미만 감액', '진단비 50% 감액이 흔함', '증권에서 감액 조항 확인'],
         ['청구 소멸시효', '3년 (상법 제662조)', '진단·수술일부터 계산'],
+        /* v7.5.3 — 뇌혈관 코드는 표준분류(KCD) 기준으로 함께 적습니다: I65는 경색 없는 협착, I66은 경색 있는 협착 */
+        ['뇌혈관 코드', '뇌졸중 I60~I63 · 대뇌동맥 협착 I65(경색 없음)·I66(경색 있음) — 포함은 상품별', '진단서 코드 확인'],
         ['수술비 지급', '수술 1회당 정액 · 분류표 종수', `이 고객 1~5종 ${t5Range(m.state, 'disease15') || fund(m.state.cov.surgery.disease15)}`]
       ], { widths: [86, 226, 203], size: 6.0, rowH: 15, align: ['left', 'left', 'left'] });
       y += 6;
@@ -3502,9 +3532,10 @@
       y = blockTitle(s, y, '제도 연결 — 보험 밖에서 줄일 수 있는 돈', null);
       y = s.table(s.ML, y, s.CW, ['제도', '이 고객에게 확인할 것'], [
         ['산정특례', `${e.key === 'cancer' ? '암 5%·5년' : e.key === 'brain' ? '뇌혈관 5%·최대 30일' : e.key === 'heart' ? '심장 5%·최대 30일' : '해당 시 확인'} — 등록은 의사가, 진단 후 30일 내 신청`],
+        ['희귀·중증난치 특례', '2026-12-01부터 급여 본인부담 7%(이전 10%)·5년 — 고시 별표 4의2 질환인지 확인'],
         ['본인부담상한제', '연간 급여 본인부담 상한(2026년 90만~843만) 초과분 환급 — 비급여 제외'],
         ['실손', `이 고객 ${m.state.silson === 'none' ? '실손 없음 — 기본축부터' : m.state.silson + '세대'} — 급여 본인부담 청구 경로`]
-      ], { widths: [92, 423], size: 6.0, rowH: 18, align: ['left', 'left'] });
+      ], { widths: [92, 423], size: 6.0, rowH: 17, align: ['left', 'left'] });
       y += 8;
       const cases = E.byArea('system');
       cases.forEach((c) => { y = caseCard(s, s.ML, y, s.CW, c, 84) + 6; });

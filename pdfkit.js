@@ -880,6 +880,24 @@
   /* =========================================================
      페이지 렌더러
      ========================================================= */
+  /* v7.5.3 — 페이지 그림을 JPEG로 만들 때 선택적으로 줄여 굽습니다(imgScale).
+     150dpi 그대로면 30장이 5.8MB라, 화면·인쇄에서 읽히는 선에서 해상도·품질을 낮춥니다.
+     글자 레이어(texts)는 좌표 단위(pt)라 줄이는 영향이 없습니다. */
+  function encodePage(cv, quality, scale) {
+    if (!scale || scale >= 0.999) return cv.toDataURL('image/jpeg', quality);
+    const w = Math.max(1, Math.round(cv.width * scale));
+    const h = Math.max(1, Math.round(cv.height * scale));
+    const t = document.createElement('canvas');
+    t.width = w; t.height = h;
+    const tc = t.getContext('2d');
+    tc.imageSmoothingEnabled = true;
+    tc.imageSmoothingQuality = 'high';
+    tc.fillStyle = '#FFFFFF'; tc.fillRect(0, 0, w, h);
+    tc.drawImage(cv, 0, 0, w, h);
+    const url = t.toDataURL('image/jpeg', quality);
+    t.width = 1; t.height = 1;
+    return url;
+  }
   async function renderPages(drawers, opts) {
     opts = opts || {};
     syncPalette();
@@ -904,9 +922,9 @@
         console.warn(msg);
         (opts.overflow || []).push({ page: i + 1, y: s.overflow });
       }
-      const url = s.cv.toDataURL('image/jpeg', quality);
+      const url = encodePage(s.cv, quality, opts.imgScale || 1);
       const b64 = url.slice(url.indexOf(',') + 1);
-      pages.push({ bytes: b64ToBytes(b64), w: PXW, h: PXH, texts: s.texts.slice(0, 4000) });
+      pages.push({ bytes: b64ToBytes(b64), w: Math.round(PXW * (opts.imgScale || 1)), h: Math.round(PXH * (opts.imgScale || 1)), texts: s.texts.slice(0, 4000) });
       s.cv.width = 1; s.cv.height = 1; // 메모리 해제
       if (opts.onProgress) opts.onProgress(i + 1, drawers.length);
       await new Promise((r) => setTimeout(r, 0));

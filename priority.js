@@ -161,7 +161,9 @@
         gap, risk, urgency: urg, effect: eff, difficulty: dif,
         base: Math.round(base * 1000) / 1000,
         score: value,
-        hold: fill >= HOLD_AT,
+        /* v7.5.3 — HOLD 기준을 모델의 '적정'(충족도 90% 이상)과 같게 맞춥니다.
+           엔진이 '유지'로 내려놓은 축을 1순위로 세우면 1장·10장·30장·덱의 1순위가 다시 엇갈립니다. */
+        hold: fill >= HOLD_AT || !!(row && row.r && row.r.level === 'ok'),
         gaps: (row && row.gaps) || [],
         row
       };
