@@ -367,13 +367,13 @@
     const rec = Math.round(income * PREMIUM_GUIDE.recPct / 100);
     const high = Math.round(income * PREMIUM_GUIDE.maxPct / 100);
     const ratio = income > 0 ? (cur / income) * 100 : 0;
-    let tone = 'mute', verdict = '소득을 입력하면 진단이 나옵니다', detail = '세후 월 소득 기준 · 보장성 보험료만 계산합니다.';
+    let tone = 'mute', verdict = '소득을 입력하면 계산합니다', detail = '세후 월 소득 기준 · 보장성 보험료만 · 비율은 대화용 가정값입니다.';
     if (income > 0) {
       if (cur <= 0) { tone = 'gap'; verdict = '보장성 보험료 없음'; detail = '보장 공백이 크면 진단비부터 최소선으로 시작합니다.'; }
-      else if (ratio < PREMIUM_GUIDE.minPct) { tone = 'info'; verdict = '여유 구간 — 보장 점검 우선'; detail = `기준선(${PREMIUM_GUIDE.minPct}%)보다 ${pct(PREMIUM_GUIDE.minPct - ratio)}%p 낮습니다. 빈 칸이 있으면 이 범위 안에서 채웁니다.`; }
-      else if (ratio <= PREMIUM_GUIDE.recPct) { tone = 'ok'; verdict = '적정 구간'; detail = `${PREMIUM_GUIDE.minPct}~${PREMIUM_GUIDE.recPct}% 안에 들어옵니다. 금액보다 배분을 점검하는 단계입니다.`; }
-      else if (ratio <= PREMIUM_GUIDE.maxPct) { tone = 'warn'; verdict = '다소 높은 구간'; detail = `권장 상한(${PREMIUM_GUIDE.recPct}%)을 넘었습니다. 적립·중복 특약을 먼저 확인합니다.`; }
-      else { tone = 'gap'; verdict = '정리 필요 구간'; detail = `소득의 ${PREMIUM_GUIDE.maxPct}%를 넘었습니다. 해지가 아니라 배서(특약 정리)로 배분을 바꿉니다.`; }
+      else if (ratio < PREMIUM_GUIDE.minPct) { tone = 'info'; verdict = '여유 구간 — 보장 점검 우선'; detail = `가정 기준선(${PREMIUM_GUIDE.minPct}%)보다 ${pct(PREMIUM_GUIDE.minPct - ratio)}%p 낮습니다. 빈 칸이 있으면 이 범위 안에서 채웁니다.`; }
+      else if (ratio <= PREMIUM_GUIDE.recPct) { tone = 'ok'; verdict = '가정 범위 안'; detail = `가정한 ${PREMIUM_GUIDE.minPct}~${PREMIUM_GUIDE.recPct}% 범위에 들어옵니다. 금액보다 배분을 점검하는 단계입니다.`; }
+      else if (ratio <= PREMIUM_GUIDE.maxPct) { tone = 'warn'; verdict = '다소 높은 구간'; detail = `가정한 권장선(${PREMIUM_GUIDE.recPct}%)을 넘었습니다. 적립·중복 특약을 먼저 확인하고, 감액·해지는 약관·재가입 심사·보장 공백을 확인한 뒤 정합니다.`; }
+      else { tone = 'gap'; verdict = '정리 필요 구간'; detail = `가정 상한(${PREMIUM_GUIDE.maxPct}%)을 넘었습니다. 해지가 아니라 배서(특약 정리)로 배분을 바꾸고, 감액 기간·재가입 심사·보장 공백을 함께 확인합니다.`; }
     }
 
     /* 리모델링 전후 — 같은 보험료 재배치 / 소득 기준 권장까지 보완 */

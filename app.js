@@ -1545,7 +1545,11 @@
     /* v5.2 베타: 전 기능 무료 — 워터마크 없음 (잠금 판정은 BojangPlan.unlocked) */
     const free = !(window.BojangPlan && window.BojangPlan.unlocked && window.BojangPlan.unlocked());
     const brand = window.BojangBrand ? window.BojangBrand.get() : { name: '보장분석 라이프 리포트' };
-    const watermark = free && kind === 'summary' ? `${brand.name} · 무료 체험판` : '';
+    /* v7.5.1 — 샘플 체험 모드에서 만든 PDF는 모든 지면 하단에 가상 데이터 표식을 남깁니다 */
+    const samplePdf = !!(state.sample || state.sampleMode);
+    const watermark = samplePdf
+      ? '샘플 데이터(가상) — 실제 고객 자료가 아닙니다'
+      : (free && kind === 'summary' ? `${brand.name} · 무료 체험판` : '');
     /* v5.9 — 상세(10장) PDF 꼬리말에 발급 식별 워터마크(ID-XXXX)를 넣습니다 */
     const idMark = kind === 'detail' && window.BojangGuard ? window.BojangGuard.mark() : '';
     const blob = await PDFKit.renderPages(build.pages, {
@@ -1561,9 +1565,9 @@
         overlay(true, `${PDF_LABEL[kind]} PDF 생성 중`, `${total}페이지 중 ${done}페이지를 그렸습니다`, done / total);
       }
     });
-    const filename = PDFKit.fileName(kind, pdfName || '고객', isoDate(build.m.dateLabel));
-    window.__lastPdf = { kind, watermark: !!watermark, pages: build.pages.length, filename, idMark, includeName };
-    return { blob, filename, pages: build.pages.length, overflow, ms: Math.round(performance.now() - started), model: build.m, watermark, idMark, includeName, nameExcluded: !includeName };
+    const filename = (samplePdf ? '샘플_' : '') + PDFKit.fileName(kind, pdfName || '고객', isoDate(build.m.dateLabel));
+    window.__lastPdf = { kind, watermark: !!watermark, pages: build.pages.length, filename, idMark, includeName, sample: samplePdf };
+    return { blob, filename, pages: build.pages.length, overflow, ms: Math.round(performance.now() - started), model: build.m, watermark, idMark, includeName, nameExcluded: !includeName, sample: samplePdf };
   }
   window.BojangApp = {
     buildPdfBlob, doPdf, state, analyze, cursorModel: model, applyImport, switchView, renderAllInputs,
@@ -3166,7 +3170,7 @@
       title: '개인정보처리방침',
       sub: '시행일 2026-11-16 · 보장분석 라이프 리포트 (베타)',
       sections: [
-        ['1. 수집·이용 항목', '① 이 기기 저장(IndexedDB): 상담 이력 — 고객명(선택)·생년월일(선택)·연령대·성별·직업급수·실손 세대·월 보험료·담보 금액·계약 목록·고지 체크·상담 라벨·점수. ② 이 기기 저장(localStorage): 화면 설정(보기 모드·가이드 확인 여부·큰 글씨)과 입력 중인 상담 1건. ③ 클라우드(로그인해 동기화를 켰을 때만): 이메일, 상담 스냅샷 — 고객명·생년월일·연령대·성별·직업급수·실손 세대·월 보험료·담보 금액·계약 목록·고지 체크·상담 라벨·점수 — 와 브랜드 설정(상호·담당자·연락처·로고)이 Supabase(서울 리전)에 저장됩니다. 로그인하지 않으면 이 기기 저장만 사용합니다.'],
+        ['1. 수집·이용 항목', '① 이 기기 저장(IndexedDB): 상담 이력 — 고객명(선택)·생년월일(선택)·연령대·성별·직업급수·실손 세대·월 보험료·담보 금액·계약 목록·고지 체크·상담 라벨·점수. ② 이 기기 저장(localStorage): 화면 설정(보기 모드·가이드 확인 여부·큰 글씨)과 입력 중인 상담 1건. ③ 클라우드(로그인해 동기화를 켰을 때만): 이메일, 상담 스냅샷 — 고객명·연령대·성별·직업급수·실손 세대·월 보험료·담보 금액·계약 목록·고지 체크·상담 라벨·점수 — 와 브랜드 설정(상호·담당자·연락처·로고)이 Supabase(서울 리전)에 저장됩니다. 생년월일과 상령일은 이 기기에만 남기고 서버 스냅샷에는 보내지 않습니다. 로그인하지 않으면 이 기기 저장만 사용합니다.'],
         ['2. 사진 촬영 — 앱·자체 서버에 저장하지 않음', '카메라로 찍은 보장분석표 사진은 이 앱과 자체 Supabase DB에 저장하지 않습니다(서버 저장 0건). 촬영본은 화면 메모리에서 전처리해 인식에 쓰고, localStorage·IndexedDB 어디에도 남기지 않습니다.'],
         ['3. AI 사진 인식 — 공급자별 전송 경로', '사진에서 담보 숫자를 자동으로 읽을 때에만 다음 경로로 이미지가 전송됩니다: ① 이 브라우저 → ② 자체 서버(Supabase Edge Function · parse-coverage-vision) → ③ 외부 AI. ②는 이미지를 DB·스토리지에 저장하지 않고 메모리에서만 처리하며 응답 후 즉시 참조를 해제합니다. ③은 공급자별로 다릅니다. · OpenAI 경로(단일 모델): 모델 1개로 고정되어 오류 시 자동 대체하지 않고 실패를 알립니다. · Gemini 경로(최대 4개 모델 후보): 모델 오류·요청 제한이 나면 사용자 지정 Gemini → gemini-3.8-flash → gemini-4-hydrogen → gemini-flash-latest 순으로 최대 4개 후보를 재시도합니다. 전송된 이미지의 공급자 측 보관·삭제는 해당 API 개인정보·남용방지 정책을 따르며, 앱이 공급자 측 즉시 삭제를 보증하지는 않습니다. 인식 결과 텍스트만 화면에 표시하고, 사진 인식을 쓰지 않으면 어떤 이미지도 외부로 나가지 않습니다.'],
         ['4. 보관 위치와 기간', '① 상담 이력은 이 기기의 IndexedDB에, 입력 중인 상담 1건은 localStorage에 보관되고 이용자가 삭제할 때까지 남습니다. ② 클라우드 동기화를 켜면 상담 스냅샷이 Supabase(서울 리전)에 저장되며, 이용자가 상담을 삭제하거나 계정을 정리할 때까지 보관합니다. ③ PDF·JSON 파일은 이용자 기기에서 만들어지고, 서비스가 따로 보관하지 않습니다.'],
@@ -3199,7 +3203,7 @@
       title: '자체 서버 저장',
       where: 'Supabase · 서울 · 로그인 시',
       items: [
-        '동기화를 켠 경우에만 상담 스냅샷 저장(이름·생년월일·연령대·성별·보험료·담보·계약·고지 체크)',
+        '동기화를 켠 경우에만 상담 스냅샷 저장(이름·연령대·성별·보험료·담보·계약·고지 체크 — 생년월일·상령일은 서버로 보내지 않음)',
         'HTTPS 암호화 · 계정 단위 접근 제어(RLS)',
         '사진·기기 개인키는 저장하지 않음'
       ],
@@ -3649,8 +3653,15 @@
     });
     if (!tourDone()) setTimeout(openInvite, 1100);
 
+    /* v7.5.1 — 서비스워커 등록: load 뒤 한 번만, load가 이미 지난 경우엔 즉시 등록합니다(등록 경합 방지) */
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+      const registerSW = () => {
+        if (window.__bojangSwRegister) return window.__bojangSwRegister;
+        window.__bojangSwRegister = navigator.serviceWorker.register('./sw.js').catch(() => null);
+        return window.__bojangSwRegister;
+      };
+      if (document.readyState === 'complete') registerSW();
+      else window.addEventListener('load', registerSW, { once: true });
     }
     const syncHeaderHeight = () => {
       const h = document.querySelector('.app-header');

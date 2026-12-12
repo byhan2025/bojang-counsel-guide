@@ -10,6 +10,18 @@
   const won = (n) => Number(n || 0).toLocaleString('ko-KR');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  /* v7.5.1 — 가림 모드에서는 상령일·D-day를 화면에도 표시하지 않습니다(이름과 같은 기준) */
+  const ageMasked = (m) => !!(m && m.client && (m.client.ageMask || (m.client.ageDay && m.client.ageDay.masked)));
+  const ageLabel = (m) => {
+    const a = m && m.client && m.client.ageDay;
+    if (!a) return '미입력';
+    return ageMasked(m) ? '가림(가림 모드)' : a.label;
+  };
+  const ageD = (m) => {
+    const a = m && m.client && m.client.ageDay;
+    if (!a) return '';
+    return ageMasked(m) ? 'D-가림' : `D-${a.days}`;
+  };
   const TONE = { ok: '#0e9c86', need: '#d9821b', gap: '#d9382f', warn: '#d9821b', info: '#1264b0' };
   const LEVEL = { enough: '충분', check: '점검', short: '보완 후보', none: '미가입' };
   /* v6.1 — 직접 기재 담보를 포함한 실포값. 모델과 같은 정의를 씁니다. */
@@ -255,8 +267,8 @@
           <span class="cb-name">${root.BojangBrand ? root.BojangBrand.nameHTML(root.BojangBrand.get().name) : '보험에 <em>반하다</em>'}</span>
         </div>
         <div class="cover-eyebrow">LIFE REPORT · BOJANG ANALYSIS</div>
-        <h1 class="cover-title">${esc(m.client.name)}님의<br>보장분석 리포트</h1>
-        <p class="cover-lead">과도한 보장은 줄이고, 보완 후보는 채우는<br>5대 담보 · 30장 시각화 리포트</p>
+        <h1 class="cover-title">${esc(m.client.name)}님의 <br>보장분석 리포트</h1>
+        <p class="cover-lead">과도한 보장은 줄이고, 보완 후보는 채우는 <br>5대 담보 · 30장 시각화 리포트</p>
         <div class="cover-grade">
           <span class="cg-label">종합 보장등급</span>
           <b class="cg-letter">${m.letter}</b>
@@ -264,7 +276,7 @@
         </div>
         <dl class="cover-meta">
           <div><dt>고객</dt><dd>${esc(m.client.name)}${m.client.insuranceAge != null ? ` · 보험나이 ${m.client.insuranceAge}세` : ` · ${esc(m.state.age)}대`}</dd></div>
-          <div><dt>상령일</dt><dd>${m.client.ageDay ? `${m.client.ageDay.label} (D-${m.client.ageDay.days})` : '생년월일 미입력'}</dd></div>
+          <div><dt>상령일</dt><dd>${m.client.ageDay ? `${ageLabel(m)} (${ageD(m)})` : '생년월일 미입력'}</dd></div>
           <div><dt>상담일</dt><dd>${esc(m.dateLabel || '-')}</dd></div>
           <div><dt>담당</dt><dd>${esc(m.client.consultant)}</dd></div>
         </dl>
@@ -330,7 +342,8 @@
         ? `<div class="first-call"><span>1순위 보강</span><b>${m.first.item.rank}순위 ${esc(m.first.item.name)}</b>
            <em>${m.first.pct}% · ${esc(m.first.label)}${m.first.gaps.length ? ` · ${won(m.first.gaps[0].need)}만원 보완 후보` : ''}</em></div>
            ${m.thinnest && m.thinnest.item.key !== m.first.item.key ? `<p class="sl-src thin-line">충족도가 가장 낮은 축은 <b>${esc(m.thinnest.item.name)} ${m.thinnest.pct}%</b>입니다 — 순위와 다른 숫자일 수 있습니다.</p>` : ''}`
-        : noteBox('5대 담보가 기준선을 넘었습니다. 이제는 금액 조정과 갱신 대비가 남은 과제입니다.', 'ok')}`, {});
+        : noteBox('5대 담보가 기준선을 넘었습니다. 이제는 금액 조정과 갱신 대비가 남은 과제입니다.', 'ok')}
+      <p class="sl-src">이 장의 순서는 <b>5대 담보 기준</b>(충족도·실제 지출 근거)입니다. 설계사용 플랜북의 '먼저 확인할 항목'은 여기에 상담가중·시급·실효·난이도를 더해 다시 계산한 값이라 순서가 다를 수 있습니다.</p>`, {});
 
     /* ---------- 04 보유 계약 ---------- */
     const cs = m.contractStats;
@@ -739,7 +752,7 @@
         <div class="venn">
           <div class="v-circle left"><b>1~5종</b><span>침습도 분류</span><em>1종 소액 ~ 5종 고액</em></div>
           <div class="v-circle right"><b>N대</b><span>질환별 한도</span><em>21·22·30대 등</em></div>
-          <div class="v-overlap">중복<br>청구</div>
+          <div class="v-overlap">중복 <br>청구</div>
         </div>
         <p class="venn-note">같은 수술에 두 담보가 각각 반응합니다. 한쪽만 있으면 큰 수술에서 금액이 얇아집니다.</p>
       </div>
@@ -891,13 +904,15 @@
       <div class="timeline">
         ${[
           { t: '현재', d: m.client.insuranceAge != null ? `보험나이 ${m.client.insuranceAge}세` : `${m.state.age}대` },
-          { t: '상령일', d: m.client.ageDay ? `${m.client.ageDay.label}<br>D-${m.client.ageDay.days}` : '생년월일 입력 시' },
-          { t: '갱신', d: '보험료 재산정<br>인수 심사' },
-          { t: '65세', d: '장기요양<br>신청 가능' },
-          { t: '만기', d: '보장 공백<br>재가입 제한' }
+          { t: '상령일', d: m.client.ageDay ? `${ageLabel(m)} <br>${ageD(m)}` : '생년월일 입력 시' },
+          { t: '갱신', d: '보험료 재산정 <br>인수 심사' },
+          { t: '65세', d: '장기요양 <br>신청 가능' },
+          { t: '만기', d: '보장 공백 <br>재가입 제한' }
         ].map((x) => `<div class="tl-item"><b>${x.t}</b><span>${x.d}</span></div>`).join('')}
       </div>
-      ${m.client.ageDay ? noteBox(`상령일 ${m.client.ageDay.label}까지 D-${m.client.ageDay.days}. 이 날이 지나면 보험나이가 ${m.client.ageDay.insuranceAgeAfter}세가 되어 같은 보장도 보험료가 달라질 수 있습니다.`, 'warn') : ''}
+      ${m.client.ageDay ? noteBox(ageMasked(m)
+        ? '상령일은 가림 모드에서 날짜와 D-day를 표시하지 않습니다. 이 날이 지나면 보험나이가 한 살 올라 같은 보장도 보험료가 달라질 수 있습니다.'
+        : `상령일 ${m.client.ageDay.label}까지 D-${m.client.ageDay.days}. 이 날이 지나면 보험나이가 ${m.client.ageDay.insuranceAgeAfter}세가 되어 같은 보장도 보험료가 달라질 수 있습니다.`, 'warn') : ''}
       ${src('갱신 시점·예상 보험료는 증권의 갱신 보험료 표로 확인합니다.')}`, {});
 
     /* ---------- 28 보조보장 ---------- */
@@ -973,6 +988,12 @@
   function render(state) {
     S = state;
     const m = BojangModel.full(S);
+    /* v7.5.1 — 상담 중 가림 모드면 고객 화면에서도 이름·생년월일·상령일을 가립니다 */
+    try {
+      if (root.BojangReport && root.BojangReport.privacy && root.BojangReport.privacy.on()) {
+        root.BojangReport.privacy.maskModelClient(m);
+      }
+    } catch (e) { /* 가림 실패는 원본 표시 */ }
     slides = buildSlides(m).sort((a, b) => a.no - b.no);
     const stage = $('#deck-stage');
     if (!stage) return;

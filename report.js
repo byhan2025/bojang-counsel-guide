@@ -175,7 +175,8 @@
     return { cancerDx, treat, neuroDx, neuroTreat: 0, customDx: 0, surgery, total: cancerDx + treat + neuroDx + surgery };
   }
 
-  /* 월 보험료 적정성 — 소득 기준선(7~10%)을 보험료에서 역산해 비교합니다 */
+  /* 월 보험료 — 소득 대비 예산 시뮬레이션 가정(7~10%·상한 13%)을 보험료에서 역산해 비교합니다.
+     공식 기준이 아니라 상담에서 고객과 함께 고칠 수 있는 출발값입니다. */
   function premiumGuide(m) {
     const gd = (typeof PREMIUM_GUIDE !== 'undefined') ? PREMIUM_GUIDE : { minPct: 7, recPct: 10, maxPct: 13 };
     const p = Number(m.premium || 0);
@@ -408,7 +409,7 @@
     else out.push('갱신형 담보 비중이 크지 않아 보험료가 상대적으로 안정적입니다. 대신 만기 이후 보장 공백을 함께 설계해야 합니다.');
     if (csn.shortMaturityCount) out.push(`만기 80·90세 계약이 ${csn.shortMaturityCount}건이라 80세 이후 보장이 먼저 끊깁니다. 이 구간은 간병·요양 담보로 따로 준비하는 것이 좋습니다.`);
     if (csn.paidUpCount) out.push(`이미 납입이 끝난 계약 ${csn.paidUpCount}건은 보험료 부담 없이 보장만 남아 있으니 해지하지 않고 유지합니다.`);
-    if (m.client.ageDay) out.push(`보험나이가 바뀌는 ${m.client.ageDay.label}(D-${m.client.ageDay.days}) 전에 금액을 결정하면 같은 보장을 조금 더 낮은 보험료로 잡을 수 있습니다.`);
+    if (m.client.ageDay) out.push(`보험나이가 바뀌는 ${ageLabel(m)}(${ageD(m)}) 전에 금액을 결정하면 같은 보장을 조금 더 낮은 보험료로 잡을 수 있습니다.`);
     return out.join(' ');
   }
 
@@ -562,7 +563,7 @@
     const h = s.height(text, w - 24, o.size || 7, 1.45) + 14;
     s.rect(s.ML, y, w, h, { fill: o.fill || C.tint2, r: 4, stroke: o.stroke || C.tintLine });
     s.rect(s.ML, y, 2.4, h, { fill: o.accent || C.blue, r: 1.2 });
-    s.para(text, s.ML + 12, y + 7, w - 24, { size: o.size || 7, color: o.color || C.ink2, lh: 1.45 });
+    s.para(text, s.ML + 12, y + 7, w - 24, { size: o.size || 7, color: o.color || C.ink2, lh: 1.45, weight: o.weight });
     return y + h;
   }
 
@@ -949,6 +950,13 @@
   /* =========================================================
      ② 고객용 10장 상세
      ========================================================= */
+  /* 담당자 표기 — '담당 컨설턴트'를 기본값으로 쓸 때 '담당 담당'이 되지 않게 맞춥니다 */
+  function consultantLine(m) {
+    const raw = String((m && m.client && m.client.consultant) || '').trim();
+    if (!raw) return '담당 설계사';
+    return /^담당/.test(raw) ? raw : '담당 ' + raw;
+  }
+
   function detailPages(m) {
     const P = [];
     const H = (s, no, title, sub) => {
@@ -1091,7 +1099,7 @@
       const kpis = [
         { label: '종합 보장등급', value: m.letter, sub: `${m.score}점 · ${m.grade.label}`, color: C.blue },
         { label: '진단비·치료비·수술비 합계', value: `${won(m.totalSum)}만원`, sub: `암 ${won(dxb.cancerDx)} · 치료 ${won(dxb.treat)} · 뇌·심장 ${won(dxb.neuroDx + dxb.neuroTreat)} · 수술 ${won(dxb.surgery)}`, color: C.navy },
-        { label: '월 보험료', value: `${won(m.premium)}만원`, sub: `연 ${won(m.annual)}만원 · 소득의 ${pg.recPct}% 기준`, color: C.navy },
+        { label: '월 보험료', value: `${won(m.premium)}만원`, sub: `연 ${won(m.annual)}만원 · 예산 가정 ${pg.recPct}%`, color: C.navy },
         { label: '연 보험료 대비 진단비', value: m.ratio ? `${m.ratio.toFixed(1)}배` : '—', sub: '12배 이상이면 균형', color: m.ratio && m.ratio < 12 ? C.orange : C.mint }
       ];
       statTiles(s, kx, y, kw, kpis, { cols: 2, h: 62 });
@@ -1145,7 +1153,7 @@
         ax += (s.CW - 20) / 4;
       });
       y += 62;
-      y = noteStrip(s, y + 4, `현재 월 보험료는 ${won(m.premium)}만원(연 ${won(m.annual)}만원)입니다. 보장성 보험료의 상담 기준선은 세후 월 소득의 ${pg.minPct}~${pg.recPct}%이고, 이 금액을 그 기준에 맞추면 세후 월 소득 약 ${won(pg.incomeMin)}~${won(pg.incomeMax)}만원 구간에 해당합니다. 배분을 바꾸는 방법은 해지가 아니라 특약 정리(배서)입니다.`, { size: 6.4 });
+      y = noteStrip(s, y + 4, `현재 월 보험료는 ${won(m.premium)}만원(연 ${won(m.annual)}만원)입니다. 여기서 쓰는 상담 기준선 ${pg.minPct}~${pg.recPct}%는 공식 기준이 아니라 소득으로 잡아 보는 예산 가정(수정 가능)이고, 이 금액을 그 가정에 맞추면 세후 월 소득 약 ${won(pg.incomeMin)}~${won(pg.incomeMax)}만원 구간에 해당합니다. 배분을 바꾸는 방법은 해지가 아니라 특약 정리(배서)이며, 감액·해지는 약관의 감액 기간·재가입 심사·남는 보장 공백을 확인한 뒤 고객이 정합니다.`, { size: 6.4 });
       const recAge = (k) => { const p0 = PRIORITY.find((x) => x.key === k); return (p0 && p0.rec && p0.rec[m.state.age]) || (p0 && p0.tiers ? p0.tiers.rec : 0); };
       y = noteStrip(s, y + 4, `${m.state.age}대 권장 기준선(상담 보조) — 암 ${won(recAge('cancer'))} · 뇌 ${won(recAge('brain'))} · 심장 ${won(recAge('heart'))} · 수술 ${won(recAge('surgery'))} · 간병 일당 ${won(recAge('care'))}만원. 같은 금액이라도 직업·가족력·실손 세대에 따라 판단이 달라집니다.`, { size: 6.1, fill: C.tint2, accent: C.navy2 });
 
@@ -1528,7 +1536,9 @@
         s.para(c[2], x + 9, y + 32, cw8 - 18, { size: 5.6, color: C.ink2, lh: 1.25 });
       });
       y += 60;
-      if (m.client.ageDay) y = noteStrip(s, y, `상령일 ${m.client.ageDay.label}까지 D-${m.client.ageDay.days}. 이 날이 지나면 보험나이가 ${m.client.ageDay.insuranceAgeAfter}세가 되어 같은 보장도 보험료가 달라질 수 있습니다.`, { size: 6.4, fill: C.orangeSoft, stroke: C.orangeLine, accent: C.orange });
+      if (m.client.ageDay) y = noteStrip(s, y, ageMasked(m)
+        ? '상령일은 가림 모드에서 날짜와 D-day를 표시하지 않습니다. 이 날이 지나면 보험나이가 한 살 올라 같은 보장도 보험료가 달라질 수 있습니다.'
+        : `상령일 ${m.client.ageDay.label}까지 D-${m.client.ageDay.days}. 이 날이 지나면 보험나이가 ${m.client.ageDay.insuranceAgeAfter}세가 되어 같은 보장도 보험료가 달라질 수 있습니다.`, { size: 6.4, fill: C.orangeSoft, stroke: C.orangeLine, accent: C.orange });
       s.footer({ left: `${m.client.name}님 · 갱신·노후`, right: '08 / 10' });
     });
     /* 09 리모델링 Before / After + 실손 세대 비교 */
@@ -1979,7 +1989,7 @@
       const f = plan.first;
       const items = [
         ['보험나이', m.client.insuranceAge != null ? `${m.client.insuranceAge}세` : `${m.state.age}대`],
-        ['상령일', m.client.ageDay ? m.client.ageDay.label : '미입력'],
+        ['상령일', ageLabel(m)],
         ['월 보험료', fund(m.premium)],
         ['먼저 확인', f ? `${f.name} ${f.pct}%` : '유지 점검']
       ];
@@ -2050,7 +2060,7 @@
       s.header({ kicker: 'BOJANG PLAN BOOK', no: '01', total: '30' });
       s.text('상담 플랜북', s.ML, 68, { size: 27, weight: 800, color: C.navy });
       s.text('이 고객의 순서와 근거를 한 장에', s.ML, 102, { size: 9.8, weight: 700, color: C.blue });
-      s.para(`${m.client.name}님 · ${m.dateLabel} · 담당 ${m.client.consultant}`, s.ML, 120, 300, { size: 7.4, color: C.ink2 });
+      s.para(`${m.client.name}님 · ${m.dateLabel} · ${consultantLine(m)}`, s.ML, 120, 300, { size: 7.4, color: C.ink2 });
       s.rect(s.ML, 140, 232, 46, { fill: C.hero, r: 5 });
       s.text('먼저 확인할 항목', s.ML + 12, 147, { size: 5.8, weight: 700, color: C.heroInk });
       s.text(`${plan.first ? plan.first.name : '유지 점검'} · ${m.score}점 ${m.letter}`, s.ML + 12, 157, { size: 11.6, weight: 800, color: '#fff' });
@@ -2086,7 +2096,7 @@
         title: '첫 3분',
         text: `"${m.client.name}님, 오늘은 보험을 더 드리는 자리가 아니라 지금 보장이 어디가 비었는지 한 장으로 보여드리는 자리입니다. ` +
           `40분에서 한 시간 생각하고 있고, 오늘 결정 안 하셔도 됩니다. 대신 어디가 비었는지는 정확히 말씀드리겠습니다. ` +
-          `개인정보는 이 기기 안에서만 계산되고 밖으로 나가지 않습니다. 시작해도 될까요?"`,
+          `개인정보는 이 기기에서 계산되고, 로그인해 클라우드 저장을 켜지 않으면 밖으로 나가지 않습니다. 시작해도 될까요?"`,
         note: '팔지 않는다는 신호 → 시간 약속 → 화면 허락. 이 세 가지가 없으면 뒤의 숫자는 들리지 않습니다.'
       });
       y += 8;
@@ -2134,9 +2144,9 @@
       s.text('기본 정보', s.ML + 12, y + 9, { size: 7.6, weight: 800, color: C.navy });
       const kv = [
         ['고객명', m.client.name],
-        ['생년월일', m.client.birth || '미입력'],
+        ['생년월일', ageMasked(m) ? '****-**-**' : (m.client.birth || '미입력')],
         ['보험나이', m.client.insuranceAge != null ? `${m.client.insuranceAge}세` : `${m.state.age}대 (입력값)`],
-        ['상령일', m.client.ageDay ? `${m.client.ageDay.label} · D-${m.client.ageDay.days}` : '생년월일 입력 시 계산'],
+        ['상령일', m.client.ageDay ? `${ageLabel(m)} · ${ageD(m)}` : '생년월일 입력 시 계산'],
         ['성별 · 직업', `${m.state.gender} · ${m.state.job}급`],
         ['실손', m.state.silson === 'none' ? '없음' : `${m.state.silson}세대`],
         ['월 보험료', `${fund(m.premium)} (연 ${fund(m.annual)})`],
@@ -2169,7 +2179,7 @@
       const cw3 = (s.CW - 16) / 3;
       const risk3 = [
         { t: '① 먼저 볼 곳', d: plan.first ? `${plan.first.name} ${plan.first.pct}% · ${plan.first.touch.code}` : '전 항목 기준선 이상', c: C.blue },
-        { t: '② 시급한 조건', d: m.client.ageDay ? `상령일 D-${m.client.ageDay.days}` : '생년월일 미입력', c: C.orange },
+        { t: '② 시급한 조건', d: m.client.ageDay ? `상령일 ${ageD(m)}` : '생년월일 미입력', c: C.orange },
         { t: '③ 결정 방식', d: (m.state.flags || {}).savings ? '적립·갱신 비중 큼 → 보험료 반론 먼저' : (m.state.silson === '1' || m.state.silson === '2' ? '실손 전환이 첫 질문' : '범위·금액 확인부터'), c: C.mint }
       ];
       risk3.forEach((r, i) => {
@@ -2207,7 +2217,9 @@
         s.text(e ? (e.hold ? '유지·조건 확인' : e.touch.code) : '', s.W - s.MR, yy, { size: 5.6, weight: 600, color: C.muted, align: 'right' });
       });
       y += 62;
-      if (m.client.ageDay) y = noteStrip(s, y, `상령일 ${m.client.ageDay.label}(D-${m.client.ageDay.days}) — 이 날이 지나면 보험나이가 한 살 올라 같은 보장도 보험료가 달라질 수 있습니다.`, { size: 6.2 });
+      if (m.client.ageDay) y = noteStrip(s, y, ageMasked(m)
+        ? '상령일 — 가림 모드에서 날짜와 D-day를 표시하지 않습니다. 이 날이 지나면 보험나이가 한 살 올라 같은 보장도 보험료가 달라질 수 있습니다.'
+        : `상령일 ${m.client.ageDay.label}(D-${m.client.ageDay.days}) — 이 날이 지나면 보험나이가 한 살 올라 같은 보장도 보험료가 달라질 수 있습니다.`, { size: 6.2 });
       y += 8;
       /* 남은 지면에 맞춰 블록을 골라 그립니다(넘침 0) */
       const room = s.limit - y;
@@ -2242,7 +2254,14 @@
        ========================================================= */
     P.push(function (s, no) {
       let y = head(s, no, 'TOUCH ROADMAP', '오늘 어디부터 손댈까 — 기본 상담 우선순위', '이 순서는 앱의 기본값입니다. 고객이 먼저 꺼낸 걱정·청구 질문과 실제 증권 공백에 따라 설계사가 조정합니다.');
-      y = noteStrip(s, y, PR.NOTE, { size: 6.2, fill: C.mintSoft, stroke: C.mintLine, accent: C.mint });
+      const first = plan.first;
+      const second = plan.second;
+      const third = plan.order.filter((x) => !x.hold)[2] || null;
+      /* v7.5.1 — 맨 위 한 줄 결론(부이 대리 1라운드 지적: 상단 결론 부재) */
+      const concl = first
+        ? `${m.client.name}님은 ${first.name} 보장이 ${first.pct}%로 가장 비어 있습니다 — 오늘은 이 한 칸(${first.touch.code})부터 정합니다.`
+        : `${m.client.name}님은 5대 담보가 모두 기준선을 넘었습니다 — 오늘은 갱신·중복·제도만 확인하고 다음 점검 날짜를 잡습니다.`;
+      y = noteStrip(s, y, concl, { size: 7.2, weight: 800, fill: C.hero, stroke: C.hero, accent: C.heroOk, color: '#fff' });
       y += 8;
 
       /* 매트릭스 */
@@ -2271,9 +2290,8 @@
       });
       s.text('가로 = 충족도 공백(1−충족도) · 세로 = 상담가중×시급', mx + 8, my + mh - 10, { size: 4.8, weight: 500, color: C.muted });
 
-      /* 1·2순위 카드 */
+      /* 1·2·3순위 카드 — v7.5.1에서 확인 카드 3장으로 (부이 대리 지적: 카드 2장) */
       const cx = mx + mw + 10, cw = s.CW - mw - 10;
-      const first = plan.first;
       if (first) {
         s.rect(cx, my, cw, 96, { fill: C.tint, r: 6, stroke: C.blue });
         s.text(`먼저 확인할 항목  ${first.order}`, cx + 11, my + 8, { size: 6, weight: 800, color: C.blue });
@@ -2283,16 +2301,21 @@
         s.text('오늘의 한 칸', cx + 11, my + 38, { size: 5.6, weight: 800, color: C.muted });
         s.para(PR.firstGapLine(first), cx + 11, my + 47, cw - 22, { size: 6.6, weight: 600, color: C.ink, lh: 1.35 });
         s.text('왜 이 항목인가', cx + 11, my + 68, { size: 5.6, weight: 800, color: C.muted });
-        s.para(PR.reasonLines(first).slice(0, 2).join(' · '), cx + 11, my + 77, cw - 22, { size: 5.4, color: C.ink2, lh: 1.3 });
+        const rl = PR.reasonLines(first);
+        const urgLine = rl.find((t) => t.indexOf('시급') === 0 && t.indexOf('(') > 0);
+        s.para([rl[0], urgLine || rl[1]].filter(Boolean).join(' · '), cx + 11, my + 77, cw - 22, { size: 5.4, color: C.ink2, lh: 1.3 });
       }
-      const second = plan.second;
-      if (second) {
-        s.rect(cx, my + 104, cw, 72, { fill: '#fff', r: 6, stroke: C.line });
-        s.text(`다음 약속 대상  ${second.order}`, cx + 11, my + 112, { size: 6, weight: 800, color: C.muted });
-        s.text(`${second.name}`, cx + 11, my + 121, { size: 11, weight: 800, color: C.navy });
-        badge(s, cx + cw - 86, my + 112, second.touch);
-        s.para(`${second.pct}% · ${second.pages}p. 다음 상담 안건: ${PR.firstGapLine(second)}`, cx + 11, my + 138, cw - 22, { size: 6.2, color: C.ink2, lh: 1.35 });
-      }
+      [[second, '다음 약속 대상'], [third, '그다음 확인 예약']].forEach((pair, i) => {
+        const e = pair[0];
+        if (!e) return;
+        const yy = my + 104 + i * 38;
+        s.rect(cx, yy, cw, 34, { fill: i === 0 ? '#fff' : C.tint2, r: 5, stroke: C.line });
+        s.text(`${pair[1]}  ${e.order}`, cx + 9, yy + 4, { size: 5.6, weight: 800, color: C.muted });
+        s.text(e.name, cx + 9, yy + 11, { size: 9.2, weight: 800, color: C.navy });
+        s.text(`${e.pct}% · ${e.pages}p`, cx + cw - 9, yy + 13, { size: 6.2, weight: 700, color: C.blue, align: 'right' });
+        s.text(PR.firstGapLine(e), cx + 9, yy + 24, { size: 5.8, weight: 500, color: C.ink2 });
+        badge(s, cx + 74, yy + 10, e.touch);
+      });
       if (!first) {
         s.rect(cx, my, cw, 176, { fill: C.mintSoft, r: 6, stroke: C.mintLine });
         s.text('유지 점검 모드', cx + 12, my + 10, { size: 9.6, weight: 800, color: C.mint });
@@ -2324,7 +2347,7 @@
       s.text('건드리지 않을 것', s.ML + 10, y + 7, { size: 6.6, weight: 800, color: C.mint });
       const holds = plan.holds.length ? plan.holds : [];
       s.para(holds.length ? holds.map((h) => `${h.name} ${h.pct}%`).join(' · ') + ' — 유지하고 지급 조건만 확인' : '없음 — 5개 모두 보완 후보', s.ML + 10, y + 18, hw - 20, { size: 6.4, color: C.ink2, lh: 1.35 });
-      s.text('이 담보는 오늘 금액을 올리지 않습니다. 갱신·중복·만기만 확인합니다.', s.ML + 10, y + 46, { size: 5.4, color: C.muted });
+      s.text('이 담보는 오늘 금액을 올리지 않습니다. 갱신·중복·만기만 확인합니다.', s.ML + 10, y + 46, { size: 6.0, color: C.muted });
       const ox = s.ML + hw + 10;
       s.rect(ox, y, hw, 62, { fill: '#fff', r: 5, stroke: C.line });
       s.text('예상 반론 — 먼저 꺼낼 것', ox + 10, y + 7, { size: 6.6, weight: 800, color: C.navy });
@@ -2374,7 +2397,15 @@
         s.para(l[1], x + 7, y + 16, lw - 14, { size: 4.8, color: C.muted, lh: 1.2 });
       });
       y += 42;
-      if (y < s.limit - 24) s.para('순서를 바꾸는 신호 — ① 고객이 먼저 특정 담보를 걱정하면 그 담보를 앞으로 ② 청구 질문이 나오면 그 코드 페이지를 먼저 ③ 증권에서 다른 공백이 확인되면 그 항목으로 교체. 순서는 참고값이고 판단은 설계사가 합니다.', s.ML, y, s.CW, { size: 5.6, color: C.muted, lh: 1.4 });
+      /* v7.5.1 — 출처·기준일 줄 추가 + 각주 6pt 이상(부이 대리 1라운드 지적) */
+      y = s.para('출처 — 통계청 「2024년 사망원인통계」 · 중앙암등록본부 「2023년 국가암등록통계」 · 심평원 「암질환·뇌혈관질환 진료 현황」 · 건보공단 「2025 주요수술·노인장기요양 통계연보」 · 금융위 보도자료(2026.5.6). 기준일 2026-11-17 · 상품별 약관 우선.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
+      y += 3;
+      y = s.para(PR.NOTE, s.ML, y, s.CW, { size: 6.0, color: C.ink2, lh: 1.4 });
+      y += 3;
+      /* v7.5.1 — 고객용 5축 순위와 이 장의 터치 순위 관계를 병기 */
+      y = s.para('고객용 3장 순위는 5축(충족도·지출) 기준이고, 이 장은 상담가중·시급·실효·난이도를 더한 값입니다.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
+      y += 3;
+      if (y < s.limit - 22) s.para('순서를 바꾸는 신호 — ① 고객이 먼저 특정 담보를 걱정하면 그 담보를 앞으로 ② 청구 질문이 나오면 그 코드 페이지를 먼저 ③ 증권에서 다른 공백이 확인되면 그 항목으로 교체. 순서는 참고값이고 판단은 설계사가 합니다.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
       foot(s, no, '터치 로드맵');
     });
 
@@ -2769,7 +2800,7 @@
       y += 4;
       y = blockTitle(s, y, '기한과 감액 — 숫자로 확인', null);
       y = s.table(s.ML, y, s.CW, ['구분', '기준', '이 고객 확인'], [
-        ['일반암 면책', '가입 후 90일 (계약일 + 90일)', m.client.ageDay ? `계약일 확인 필요 · 상령일 D-${m.client.ageDay.days}` : '계약일 입력 시 D-day 계산'],
+        ['일반암 면책', '가입 후 90일 (계약일 + 90일)', m.client.ageDay ? `계약일 확인 필요 · 상령일 ${ageD(m)}` : '계약일 입력 시 D-day 계산'],
         ['1년 미만 감액', '진단비 50% 감액이 흔함', '증권에서 감액 조항 확인'],
         ['청구 소멸시효', '3년 (상법 제662조)', '진단·수술일부터 계산'],
         ['수술비 지급', '수술 1회당 정액 · 분류표 종수', `이 고객 1~5종 ${t5Range(m.state, 'disease15') || fund(m.state.cov.surgery.disease15)}`]
@@ -2839,7 +2870,7 @@
         if (id === 'surgery-rare') return `1~5종 ${t5Range(st, 'disease15') || fund(st.cov.surgery.disease15)}`;
         if (id === 'family-care') return `간병 ${fund(st.cov.care.daily)} · ${st.cov.care.family === 'yes' ? '가족 인정' : '가족 미확인'}`;
         if (id === 'ltc-cheap') return `장기요양 ${st.cov.care.ltc ? '보유' : '없음'}`;
-        if (id === 'later') return m.client.ageDay ? `상령일 D-${m.client.ageDay.days}` : '상령일 미확인';
+        if (id === 'later') return m.client.ageDay ? `상령일 ${ageD(m)}` : '상령일 미확인';
         return first ? `${first.name} ${first.pct}%` : '기준선 이상';
       }
       y = s.table(s.ML, y, s.CW, ['고객이 하는 말', '한 줄 대응', '붙일 근거', '이 고객'], rows, { widths: [112, 208, 78, 117], size: 5.8, rowH: 22, align: ['left', 'left', 'left', 'left'] });
@@ -2952,7 +2983,7 @@
         ['D+30', dt('addDays', 30), '증권·청약서 정리 상태 확인, 청구 서류 안내'],
         ['3개월', dt('addMonths', 3), '가입 후 관리 — 고지 누락·특약 구성 확인'],
         ['1년', dt('addYears', 1), '연 1회 보장 점검 — 가족·부모님 보장으로 확장'],
-        ['상령일', m.client.ageDay ? m.client.ageDay.label : '생년월일 입력', m.client.ageDay ? `D-${m.client.ageDay.days} · 보험료 변동 안내` : '상령일 계산 대기']
+        ['상령일', m.client.ageDay ? ageLabel(m) : '생년월일 입력', m.client.ageDay ? `${ageD(m)} · 보험료 변동 안내` : '상령일 계산 대기']
       ];
       y = s.table(s.ML, y, s.CW, ['시점', '날짜', '할 일'], rows.map((r) => [
         { text: r[0], weight: 800, color: C.blue }, { text: r[1], weight: 600, color: C.ink2 }, r[2]
@@ -3404,7 +3435,7 @@
         ['재배치 재원', (m.state.flags || {}).savings ? '적립·중복 특약 확인 후 확정 (5p 워터폴)' : '입력값상 적립 플래그 없음 — 증권 확인'],
         ['부족분', need ? `${fund(need)} — 한 칸만 채우는 금액` : '금액은 기준선 이상'],
         ['인수 조건', m.disclosure.tone === 'ok' ? '표준체 우선 — 고지 3개월 확인' : '간편심사 검토 — 고지 항목 확인'],
-        ['상령일', m.client.ageDay ? `${m.client.ageDay.label} D-${m.client.ageDay.days} — 이전 가입이 유리` : '생년월일 입력 필요'],
+        ['상령일', m.client.ageDay ? `${ageLabel(m)} ${ageD(m)} — 이전 가입이 유리` : '생년월일 입력 필요'],
         ['갱신·만기', m.contracts.some((c) => c.renew) ? '갱신형 포함 — 갱신 시점 보험료 표 필요' : '비갱신 중심']
       ].map((r) => [{ text: r[0], weight: 700, color: C.navy }, r[1]]), { widths: [88, 427], size: 6.6, rowH: 23, align: ['left', 'left'] });
       y += 12;
@@ -3646,14 +3677,34 @@
     return s[0] + '*'.repeat(Math.max(1, s.length - 2)) + s[s.length - 1];
   }
 
+  /* v7.5.1 — 가림 모드: 이름·생년월일·상령일(D-day)까지 감춥니다.
+     순위 계산에 쓰는 ageDay.days 값은 그대로 두고(모델 로직 유지) 화면·PDF 표기만 가립니다. */
   function maskModelClient(m) {
     if (!m || !m.client) return m;
     const raw = String(m.client.name || '');
-    if (!raw) return m;
-    /* 모델의 client 객체를 새로 만들어 원본(state.client)을 건드리지 않습니다. */
-    m.client = Object.assign({}, m.client, { name: maskPersonName(raw) });
+    const next = Object.assign({}, m.client);
+    if (raw) next.name = maskPersonName(raw);
+    if (next.birth) next.birth = '****-**-**';
+    if (next.ageDay) next.ageDay = Object.assign({}, next.ageDay, { masked: true });
+    next.ageMask = true;
+    m.client = next;
     m.privacyMasked = true;
     return m;
+  }
+
+  /* 상령일 표기 — 가림 모드면 날짜·D-day 대신 '가림'으로 */
+  function ageMasked(m) {
+    return !!(m && m.client && (m.client.ageMask || (m.client.ageDay && m.client.ageDay.masked)));
+  }
+  function ageLabel(m) {
+    const a = m && m.client && m.client.ageDay;
+    if (!a) return '미입력';
+    return ageMasked(m) ? '가림(가림 모드)' : a.label;
+  }
+  function ageD(m) {
+    const a = m && m.client && m.client.ageDay;
+    if (!a) return '';
+    return ageMasked(m) ? 'D-가림' : `D-${a.days}`;
   }
 
   function build(kind, state) {

@@ -91,7 +91,8 @@
     const days = d && Number.isFinite(Number(d.days)) ? Number(d.days) : null;
     if (days != null && days >= 0 && days <= 30) return { value: 1.15, why: `상령일 D-${days}` };
     if (days != null && days >= 0 && days <= 90) return { value: 1.08, why: `상령일 D-${days}` };
-    if (anyDisc(m.state)) return { value: 1.25, why: '최근 3개월 고지 대상' };
+    /* v7.5.1 — '고지 대상'인지 아닌지는 앱이 단정하지 않습니다. 청구서·질문표로 확인할 일입니다. */
+    if (anyDisc(m.state)) return { value: 1.25, why: '고지 대상 확인 필요' };
     return { value: 1, why: '' };
   }
 

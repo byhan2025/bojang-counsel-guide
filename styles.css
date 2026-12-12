@@ -673,6 +673,7 @@ body.is-client .prow-jump{display:none;}
 .wiz-expand.is-on{background:var(--navy-800);border-color:var(--navy-800);color:#fff;}
 .wiz-panel{display:none;}
 .wiz-panel.is-active{display:block;animation:fade .22s ease;}
+.wiz-subpanel{margin-top:12px;padding-top:6px;border-top:1px dashed var(--line-2);}
 body.wiz-all .wiz-panel{display:block;margin-bottom:6px;}
 .wiz-panel-title{display:none;}
 body.wiz-all .wiz-panel-title{
