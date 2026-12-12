@@ -35,7 +35,7 @@
   /* 리포트 표에서 쓰는 5종 짧은 이름 (칸 넘잘 방지) */
   const TREAT_SHORT = { surgery: '암수술', drug: '항암약물', radio: '항암방사선', icu: '중환자실', extra: '비급여' };
 
-  /* v7.5.4 — "보완 후보"의 범위를 함께 적습니다.
+  /* 4라운드 보완검증 — "보완 후보"의 범위를 함께 적습니다.
      한 담보 축 안에서도 ① 첫 공백(1차) ② 축 전체 합이 서로 다릅니다.
      (예: 암 — 일반암 1,000만원 + 주요치료비 3,500만원 = 축 전체 4,500만원)
      두 값을 모두 "보완 후보"로만 적으면 1장과 덱이 다른 숫자를 말하는 것처럼 읽혔습니다.
@@ -2363,7 +2363,9 @@
         s.text(`${first.name}`, cx + 11, my + 17, { size: 13, weight: 800, color: C.navy });
         badge(s, cx + cw - 86, my + 8, first.touch);
         s.text(`${first.pct}% · 점수 ${first.score.toFixed(2)} · ${first.pages}p`, cx + cw - 11, my + 21, { size: 6.2, weight: 700, color: C.blue, align: 'right' });
-        s.text(gapSum(first) !== firstGapNeed(first) ? `오늘의 한 칸(축 전체 ${fund(gapSum(first))})` : '오늘의 한 칸', cx + 11, my + 38, { size: 5.6, weight: 800, color: C.muted });
+        /* v7.5.5 — 이 카드만 "오늘의 한 칸(축 전체 …)"로 따로 적던 표기를 1장·10장·덱과 같은
+           "1차 보완 X만원(축 전체 Y만원)" 문형으로 통일합니다(같은 값이면 괄호 없음). */
+        s.text(gapScope(first) || '오늘의 한 칸', cx + 11, my + 38, { size: 5.6, weight: 800, color: C.muted });
         s.para(PR.firstGapLine(first), cx + 11, my + 47, cw - 22, { size: 6.6, weight: 600, color: C.ink, lh: 1.35 });
         s.text('왜 이 항목인가', cx + 11, my + 68, { size: 5.6, weight: 800, color: C.muted });
         const rl = PR.reasonLines(first);
@@ -2462,19 +2464,26 @@
         s.para(l[1], x + 7, y + 16, lw - 14, { size: 4.8, color: C.muted, lh: 1.2 });
       });
       y += 42;
+      /* v7.5.5 — p03 꼬리말 블록은 "남은 자리에 다 들어갈 때만" 그립니다.
+         출처·면책·순위 병기·순서 신호 네 문단 모두 같은 가드(y + 높이 ≤ limit - 4)를 씁니다.
+         이전 회차까지는 "고객용 3장 순위도…" 문단에 가드가 없어, 위 내용이 한 줄이라도 더 길어진
+         프로파일(전 항목 고보장)에서 그 문단(y 805.8~821.1)이 꼬리말 구분선(810pt)·글자(813.9pt)를
+         스쳤습니다. 이제 자리가 모자라면 그 문단만 생략되고 겹침은 생기지 않습니다. */
+      const footPara = (str, color) => {
+        if (y + s.height(str, s.CW, 6.0, 1.4) > s.limit - 4) return false;
+        y = s.para(str, s.ML, y, s.CW, { size: 6.0, color, lh: 1.4 });
+        y += 3;
+        return true;
+      };
       /* v7.5.1 — 출처·기준일 줄 추가 + 각주 6pt 이상(부이 대리 1라운드 지적) */
-      y = s.para('출처 — 통계청 「2024년 사망원인통계」 · 중앙암등록본부 「2023년 국가암등록통계」 · 심평원 「암질환·뇌혈관질환 진료 현황」 · 건보공단 「2025 주요수술·노인장기요양 통계연보」 · 금융위 보도자료(2026.5.6). 기준일 2026-11-17 · 상품별 약관 우선.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
-      y += 3;
-      y = s.para(PR.NOTE, s.ML, y, s.CW, { size: 6.0, color: C.ink2, lh: 1.4 });
-      y += 3;
-      /* v7.5.1 — 고객용 5축 순위와 이 장의 터치 순위 관계를 병기 */
-      y = s.para('고객용 3장 순위도 이 30장 플랜북과 같은 엔진(5축 충족도 + 상담가중·시급·실효·난이도)으로 계산합니다. 1장·10장 PDF, 고객용 덱의 1순위도 모두 같은 값입니다.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
-      y += 3;
-      /* v7.5.4 — 마지막 각주는 "남은 자리에 다 들어갈 때만" 그립니다.
-         예전에는 y < limit-22 만 보고 그려서, 문장이 두 줄로 접히면 둘째 줄이
-         limit(801.9pt)을 넘어 꼬리말(809.9pt 구분선·813.9pt 글자)을 스쳤습니다. */
+      const srcNote = '출처 — 통계청 「2024년 사망원인통계」 · 중앙암등록본부 「2023년 국가암등록통계」 · 심평원 「암질환·뇌혈관질환 진료 현황」 · 건보공단 「2025 주요수술·노인장기요양 통계연보」 · 금융위 보도자료(2026.5.6). 기준일 2026-11-17 · 상품별 약관 우선.';
+      const rankNote = '고객용 3장 순위도 이 30장 플랜북과 같은 엔진(5축 충족도 + 상담가중·시급·실효·난이도)으로 계산합니다. 1장·10장 PDF, 고객용 덱의 1순위도 모두 같은 값입니다.';
       const lastNote = '순서를 바꾸는 신호 — ① 고객이 먼저 특정 담보를 걱정하면 그 담보를 앞으로 ② 청구 질문이 나오면 그 코드 페이지를 먼저 ③ 증권에서 다른 공백이 확인되면 그 항목으로 교체. 순서는 참고값이고 판단은 설계사가 합니다.';
-      if (y + s.height(lastNote, s.CW, 6.0, 1.4) <= s.limit - 4) s.para(lastNote, s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
+      footPara(srcNote, C.muted);
+      footPara(PR.NOTE, C.ink2);
+      /* v7.5.1 — 고객용 5축 순위와 이 장의 터치 순위 관계를 병기 */
+      footPara(rankNote, C.muted);
+      footPara(lastNote, C.muted);
       foot(s, no, '터치 로드맵');
     });
 
@@ -3766,15 +3775,18 @@
      순위 계산에 쓰는 ageDay.days 값은 그대로 두고(모델 로직 유지) 화면·PDF 표기만 가립니다. */
   function maskModelClient(m) {
     if (!m || !m.client) return m;
+    const out = Object.assign({}, m);
     const raw = String(m.client.name || '');
     const next = Object.assign({}, m.client);
     if (raw) next.name = maskPersonName(raw);
     if (next.birth) next.birth = '****-**-**';
     if (next.ageDay) next.ageDay = Object.assign({}, next.ageDay, { masked: true });
     next.ageMask = true;
-    m.client = next;
-    m.privacyMasked = true;
-    return m;
+    /* v7.5.5 — 넘겨받은 모델을 그 자리에서 고치지 않고 사본을 돌려줍니다.
+       (원본 모델을 그대로 쓰는 쪽에서 가림이 남던 사고를 막습니다) */
+    out.client = next;
+    out.privacyMasked = true;
+    return out;
   }
 
   /* 상령일 표기 — 가림 모드면 날짜·D-day 대신 '가림'으로 */
@@ -3803,11 +3815,12 @@
     try { K.syncPalette(); } catch (e) { /* 팔레트 동기화 실패는 기본 색으로 진행 */ }
     refreshToneColor();
     const m = BK.full(state);
-    /* v6.1.1 — 상담 중 가림 모드가 켜져 있으면 인쇄물에도 실명을 남기지 않습니다 */
-    if (privacyOn()) maskModelClient(m);
-    if (kind === 'summary') return { pages: [summaryPage(m)], m };
-    if (kind === 'detail') return { pages: detailPages(m), m };
-    if (kind === 'advisor') return { pages: advisorPages(m), m };
+    /* v6.1.1 — 상담 중 가림 모드가 켜져 있으면 인쇄물에도 실명을 남기지 않습니다
+       v7.5.5 — 원본 모델은 그대로 두고 사본에만 가림을 적용합니다 */
+    const mv = privacyOn() ? maskModelClient(m) : m;
+    if (kind === 'summary') return { pages: [summaryPage(mv)], m: mv };
+    if (kind === 'detail') return { pages: detailPages(mv), m: mv };
+    if (kind === 'advisor') return { pages: advisorPages(mv), m: mv };
     throw new Error('unknown report kind: ' + kind);
   }
 

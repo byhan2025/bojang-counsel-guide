@@ -28,7 +28,7 @@
   const consultantText = (m) => String((m && m.client && m.client.consultant) || '').replace(/^담당\s*/, '') || '컨설턴트';
   const TONE = { ok: '#0e9c86', need: '#d9821b', gap: '#d9382f', warn: '#d9821b', info: '#1264b0' };
   const LEVEL = { enough: '충분', check: '점검', short: '보완 후보', none: '미가입' };
-  /* v7.5.4 — "보완 후보"의 범위 병기 (report.js의 같은 이름 헬퍼와 같은 문구를 씁니다).
+  /* 4라운드 보완검증 — "보완 후보"의 범위 병기 (report.js의 같은 이름 헬퍼와 같은 문구를 씁니다).
      한 담보 축에도 첫 공백(1차)과 축 전체 합이 다릅니다 — 1차 보완 X만원(축 전체 Y만원). */
   const gapScope = (entry) => {
     const gs = ((entry && entry.gaps) || []);
@@ -63,7 +63,7 @@
   function lsBool(key) { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
   function lsSave(key, v) { try { localStorage.setItem(key, v ? '1' : '0'); } catch (e) { /* private mode */ } }
 
-  /* v7.5.4 — 고객 화면(덱) 첫 진입에만 "가림 모드 제안"을 한 줄 띄웁니다.
+  /* 4라운드 보완검증 — 고객 화면(덱) 첫 진입에만 "가림 모드 제안"을 한 줄 띄웁니다.
      가림 모드 기본값은 OFF 그대로입니다. 닫으면 그 기기에서는 다시 뜨지 않습니다(1회 닫기). */
   const PRIVACY_HINT_KEY = 'bojang.privacyHint.v1';
   function privacyOn() {
@@ -1023,12 +1023,15 @@
      ========================================================= */
   function render(state) {
     S = state;
-    const m = BojangModel.full(S);
+    /* v7.5.5 — 가림은 모델 "사본"에만 적용합니다.
+       이전 회차까지는 BojangModel.full(S) 이 돌려준 모델을 그 자리에서 가렸습니다(in-place).
+       그러면 가림을 끈 뒤 다시 그릴 때 이미 가려진 모델이 남아 고객 화면 덱이 김*연·D-가림
+       상태로 되그려졌습니다(새로고침해야만 풀림). 원본 모델은 언제나 실제 값입니다. */
+    let m = BojangModel.full(S);
     /* v7.5.1 — 상담 중 가림 모드면 고객 화면에서도 이름·생년월일·상령일을 가립니다 */
     try {
-      if (root.BojangReport && root.BojangReport.privacy && root.BojangReport.privacy.on()) {
-        root.BojangReport.privacy.maskModelClient(m);
-      }
+      const P = root.BojangReport && root.BojangReport.privacy;
+      if (P && P.on()) m = P.maskModelClient(Object.assign({}, m));
     } catch (e) { /* 가림 실패는 원본 표시 */ }
     slides = buildSlides(m).sort((a, b) => a.no - b.no);
     const stage = $('#deck-stage');
@@ -1257,7 +1260,7 @@
     });
     $('#deck-prev').addEventListener('click', prev);
     $('#deck-next').addEventListener('click', next);
-    /* v7.5.4 — 가림 모드 제안: 켜면 바로 적용(확인 모달 없이), 닫으면 다시 뜨지 않습니다 */
+    /* 4라운드 보완검증 — 가림 모드 제안: 켜면 바로 적용(확인 모달 없이), 닫으면 다시 뜨지 않습니다 */
     const pHint = $('#deck-privacy-hint');
     const pHintYes = $('#deck-privacy-yes');
     const pHintNo = $('#deck-privacy-no');
@@ -1377,12 +1380,21 @@
 
   function refresh(state, opts) {
     if (!state) return;
-    if (opts && opts.reset) { built = false; cur = 0; lastSig = ''; }
+    if (opts && opts.reset) {
+      /* v7.5.5 — 고객 화면을 보는 중에 다시 그리는 경우(가림 모드 ON→OFF)에는 보던 장을
+         유지합니다. 새 상담·초기화처럼 덱이 닫힌 상태의 리셋만 1번부터 다시 봅니다. */
+      const onAir = state.view === 'client' && built;
+      built = false; cur = onAir ? cur : 0; lastSig = '';
+    }
     if (state.view !== 'client' && !built) return;
     if (state.view === 'client') {
       const sig = signature(state);
       if (sig !== lastSig) {
         const keep = cur;              /* v7.5.2 — 가림 모드 토글로 다시 그려도 보던 장을 유지 */
+        /* v7.5.5 — 그린 뒤에 서명을 갱신합니다. 이전 회차까지는 show() 만 lastSig 를 적어 두어서
+           가림 ON(서명 A) → OFF(서명 A) 처럼 이전 서명으로 되돌아오면 "바뀐 게 없다"고 판단해
+           다시 그리지 않았습니다(그래서 덱이 가려진 채로 남았습니다). */
+        lastSig = sig;
         render(state);
         if (keep) goTo(keep, true);
       }

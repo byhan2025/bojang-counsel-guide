@@ -1565,10 +1565,12 @@
     applyEnabled(on) {
       const p = prefsSet({ privacy: !!on });
       this.refresh();
-      /* v7.5.2 — 고객 화면(덱)은 가림 모드를 렌더 서명에 넣어 두었으므로, 토글하면 즉시 다시 그립니다. */
+      /* v7.5.2 — 고객 화면(덱)은 가림 모드를 렌더 서명에 넣어 두었으므로, 토글하면 즉시 다시 그립니다.
+         v7.5.5 — 끌 때는 덱을 처음부터 다시 그립니다(reset). 서명만 바뀌는 경로에 기대지 않고
+         가림을 켜기 전의 원래 이름·D-day 값으로 바로 복원되게 합니다(보던 장은 유지). */
       try {
         const app = root.BojangApp;
-        if (root.BojangDeck && root.BojangDeck.refresh && app && app.state) root.BojangDeck.refresh(app.state, {});
+        if (root.BojangDeck && root.BojangDeck.refresh && app && app.state) root.BojangDeck.refresh(app.state, on ? {} : { reset: true });
       } catch (e) { /* 가림 실패는 원본 표시 */ }
       const chip = $('#sk-privacy-chip');
       if (chip) {
@@ -1870,7 +1872,8 @@
     return '<button type="button" class="sk-privacy-chip no-print" id="sk-privacy-chip" aria-pressed="false">🙈 가림 모드 OFF</button>';
   }
   function lockFabHTML() {
-    return '<button type="button" class="sk-lock-fab" id="sk-lock-fab" aria-label="화면 잠금">🔒</button>';
+    /* v7.5.5 — 인쇄(PDF 저장·출력)에서 이 동그란 잠금 버튼이 종이에 찍히던 문제: .no-print */
+    return '<button type="button" class="sk-lock-fab no-print" id="sk-lock-fab" aria-label="화면 잠금">🔒</button>';
   }
 
   /* v6.1 — 최초 PIN 은 한 번 더 확인한 뒤 등록합니다(입력값이 그대로 저장되던 결함). */
@@ -2047,7 +2050,7 @@
     },
     privacy: {
       setEnabled: (v) => privacy.setEnabled(v), enabled: () => privacy.enabled(),
-      /* v7.5.4 — 고객 화면 첫 진입 제안처럼 '이미 켜기로 마음 정한' 자리에서 확인 모달 없이 바로 적용 */
+      /* 4라운드 보완검증 — 고객 화면 첫 진입 제안처럼 '이미 켜기로 마음 정한' 자리에서 확인 모달 없이 바로 적용 */
       apply: (v) => privacy.applyEnabled(v),
       maskName: (n) => privacy.maskName(n), maskText: (t) => privacy.maskText(t),
       refresh: () => privacy.refresh(), syncInputs: () => privacy.syncInputs()

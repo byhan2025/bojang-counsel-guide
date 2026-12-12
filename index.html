@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
-<title>보장분석 라이프 리포트 v7.5.4 · 고객 맞춤형 보장 점검 · 리모델링 상담 가이드</title>
-<meta name="app-version" content="v7.5.4">
+<title>보장분석 라이프 리포트 v7.5.5 · 고객 맞춤형 보장 점검 · 리모델링 상담 가이드</title>
+<meta name="app-version" content="v7.5.5">
 <meta name="description" content="설계사를 위한 보장분석 라이프 리포트. 뇌혈관·뇌졸중·뇌출혈 / 허혈성심장·급성심근경색 진단비를 범위별로 입력해 합산 지급을 판독하고, 고객 30장 슬라이드와 1·10·30장 PDF로 안내합니다. 질병코드 사전·실손 세대 비교·고지 판정·적정 보험료 계산기·리모델링 비교기·내 브랜드(화이트라벨)까지.">
 <meta name="theme-color" content="#F5F8FB">
 <!-- CSP: 인라인 번들·data: 이미지·blob: PDF/워커만 허용하고 object·base 변경을 막습니다 -->
@@ -21,7 +21,7 @@
 <body>
 
 <!-- ================= v6.2 샘플 체험 모드 배지 (가상 데이터 전용) ================= -->
-<div class="sample-bar" id="sample-bar" role="status" aria-live="polite" hidden>
+<div class="sample-bar no-print" id="sample-bar" role="status" aria-live="polite" hidden>
   <span class="sb-badge">샘플 체험 모드(가상 데이터)</span>
   <span class="sb-name">가상 고객 김서연 · 저장·전송되지 않습니다</span>
   <button type="button" class="sb-pdf" id="btn-sample-pdf" aria-expanded="false" aria-controls="sb-menu">PDF 3종</button>
@@ -114,7 +114,7 @@
       </div>
       <div class="hh-top">
         <span class="hh-eyebrow" data-app-version-eyebrow>LIFE REPORT · BETA</span>
-        <span class="hh-ver" data-app-version-label>v7.5.4 · 2026.12</span>
+        <span class="hh-ver" data-app-version-label>v7.5.5 · 2026.12</span>
       </div>
       <h2>무엇을 하시겠어요?</h2>
       <p>상담 전 과정을 한 화면에서 시작합니다. 입력·계산과 PDF는 <b>이 기기에서</b> 하고, 로그인해 클라우드 동기화를 켜면 상담 스냅샷(이름·연령대·성별·보험료·담보·계약·고지 체크)만 <b>Supabase(서울)</b>에 저장됩니다. 생년월일·상령일은 이 기기에만 남습니다.</p>
@@ -330,7 +330,7 @@
 
     <details class="app-foot-details">
       <summary>기준일 · 반영 기능 자세히 보기</summary>
-      <p class="app-foot">기준일 2026-11-17 · v7.5.4 기준점(인쇄(print) 고대비 — 다크 테마 글자색이 흰 종이에 그대로 찍히던 회귀 수정·`.no-print` 규칙 추가 · "보완 후보" 표기는 범위 병기(1차 보완 X만원 / 축 전체 Y만원) · 고객 화면 첫 진입에 가림 모드 제안(기본 OFF·1회 닫기) · 반론·판독 문장 조사(josa) 오류 수정 · 30장 p03 각주—꼬리말·샘플 표식 겹침 해소 · 헤더 eyebrow 정적 버전 표기 제거 · 버전 v7.5.4 일원화) · 이전 회차 기준점은 README.md의 회차별 기록에 있습니다.</p>
+      <p class="app-foot">기준일 2026-11-17 · v7.5.5 기준점(가림 모드 ON→OFF 전환 시 고객 화면 덱이 가림 상태로 남던 결함 수정 — 가림은 모델 사본에만 적용하고 덱 렌더 서명을 다시 그린 뒤 갱신 · 30장 p03 꼬리말 블록 네 문단에 y+높이 ≤ limit−4 가드 추가로 겹침 0 · 인쇄에서 `#sample-bar`·`#sk-lock-fab` 숨김 · p03 `오늘의 한 칸(축 전체 …)` 표기를 `1차 보완 X만원(축 전체 Y만원)` 문형으로 통일 · 버전 v7.5.5 일원화) · 이전 회차 기준점은 README.md의 회차별 기록에 있습니다.</p>
     </details>
   </section>
 
@@ -1289,7 +1289,7 @@
 
 <footer class="app-legal no-print" id="app-legal">
   <div class="al-brand">
-    <b>보장분석 라이프 리포트 <em data-app-version>v7.5.4</em></b>
+    <b>보장분석 라이프 리포트 <em data-app-version>v7.5.5</em></b>
     <span>상담 보조 도구 · 실제 지급 여부와 금액은 가입 상품의 약관·증권이 기준입니다</span>
   </div>
   <div class="al-links">

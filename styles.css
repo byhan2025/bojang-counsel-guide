@@ -4709,7 +4709,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
   #deck .sl-inner{box-shadow:none !important;background:#fff !important;}
 }
 
-/* ---------- v7.5.4 — 고객 화면 첫 진입 가림 모드 제안 ----------
+/* ---------- 4라운드 보완검증 — 고객 화면 첫 진입 가림 모드 제안 ----------
    가림 모드 기본값은 OFF 그대로 두고, 고객 화면(덱)을 처음 열 때만 상단에 한 줄로 제안합니다.
    닫으면 다시 뜨지 않고(localStorage), 켜면 바로 가림 모드가 적용됩니다. 인쇄에는 나오지 않습니다. */
 .deck-privacy-hint{
@@ -4756,11 +4756,11 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 #ask-modal .modal-ok{background:var(--navy-800);border-color:var(--navy-800);color:#fff;}
 
 /* =========================================================
-   v7.5.4 — 인쇄 고대비 · .no-print
+   4라운드 보완검증 — 인쇄 고대비 · .no-print
    v7.5.3까지 @media print 는 "배경만" 흰색으로 바꿨고 글자색은 다크 테마 값(#c9d6e4 계열)을
    그대로 두었습니다. 브라우저는 배경 그래픽을 기본으로 인쇄하지 않으므로 흰 종이 위에
    옅은 글자가 찍혀 대비가 1.4:1까지 떨어졌습니다(백지처럼 출력).
-   v7.5.4는 인쇄에서 (1) 배경을 흰색·그림자 제거로 고정하고 (2) 글자를 #111827 / #334155
+   이 회차는 인쇄에서 (1) 배경을 흰색·그림자 제거로 고정하고 (2) 글자를 #111827 / #334155
    계열로 고정합니다. 화면(screen) 표시는 그대로입니다.
    · .no-print — 인쇄에서 숨길 컨트롤(입력 마법사·버튼·메모 입력 등)에 붙이는 클래스.
      지금까지 HTML에만 붙어 있고 CSS 규칙이 없어 실제로는 숨겨지지 않았습니다. */

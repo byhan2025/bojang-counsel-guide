@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
-<title>보장분석 라이프 리포트 v7.5.4 · 고객 맞춤형 보장 점검 · 리모델링 상담 가이드</title>
-<meta name="app-version" content="v7.5.4">
+<title>보장분석 라이프 리포트 v7.5.5 · 고객 맞춤형 보장 점검 · 리모델링 상담 가이드</title>
+<meta name="app-version" content="v7.5.5">
 <meta name="description" content="설계사를 위한 보장분석 라이프 리포트. 뇌혈관·뇌졸중·뇌출혈 / 허혈성심장·급성심근경색 진단비를 범위별로 입력해 합산 지급을 판독하고, 고객 30장 슬라이드와 1·10·30장 PDF로 안내합니다. 질병코드 사전·실손 세대 비교·고지 판정·적정 보험료 계산기·리모델링 비교기·내 브랜드(화이트라벨)까지.">
 <meta name="theme-color" content="#F5F8FB">
 <!-- CSP: 인라인 번들·data: 이미지·blob: PDF/워커만 허용하고 object·base 변경을 막습니다 -->
@@ -4728,7 +4728,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
   #deck .sl-inner{box-shadow:none !important;background:#fff !important;}
 }
 
-/* ---------- v7.5.4 — 고객 화면 첫 진입 가림 모드 제안 ----------
+/* ---------- 4라운드 보완검증 — 고객 화면 첫 진입 가림 모드 제안 ----------
    가림 모드 기본값은 OFF 그대로 두고, 고객 화면(덱)을 처음 열 때만 상단에 한 줄로 제안합니다.
    닫으면 다시 뜨지 않고(localStorage), 켜면 바로 가림 모드가 적용됩니다. 인쇄에는 나오지 않습니다. */
 .deck-privacy-hint{
@@ -4775,11 +4775,11 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 #ask-modal .modal-ok{background:var(--navy-800);border-color:var(--navy-800);color:#fff;}
 
 /* =========================================================
-   v7.5.4 — 인쇄 고대비 · .no-print
+   4라운드 보완검증 — 인쇄 고대비 · .no-print
    v7.5.3까지 @media print 는 "배경만" 흰색으로 바꿨고 글자색은 다크 테마 값(#c9d6e4 계열)을
    그대로 두었습니다. 브라우저는 배경 그래픽을 기본으로 인쇄하지 않으므로 흰 종이 위에
    옅은 글자가 찍혀 대비가 1.4:1까지 떨어졌습니다(백지처럼 출력).
-   v7.5.4는 인쇄에서 (1) 배경을 흰색·그림자 제거로 고정하고 (2) 글자를 #111827 / #334155
+   이 회차는 인쇄에서 (1) 배경을 흰색·그림자 제거로 고정하고 (2) 글자를 #111827 / #334155
    계열로 고정합니다. 화면(screen) 표시는 그대로입니다.
    · .no-print — 인쇄에서 숨길 컨트롤(입력 마법사·버튼·메모 입력 등)에 붙이는 클래스.
      지금까지 HTML에만 붙어 있고 CSS 규칙이 없어 실제로는 숨겨지지 않았습니다. */
@@ -4798,12 +4798,12 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 }
 
 </style>
-<!-- build 7a51c7b69f62 · protected=true -->
+<!-- build bc6700670f9e · protected=true -->
 </head>
 <body>
 
 <!-- ================= v6.2 샘플 체험 모드 배지 (가상 데이터 전용) ================= -->
-<div class="sample-bar" id="sample-bar" role="status" aria-live="polite" hidden>
+<div class="sample-bar no-print" id="sample-bar" role="status" aria-live="polite" hidden>
   <span class="sb-badge">샘플 체험 모드(가상 데이터)</span>
   <span class="sb-name">가상 고객 김서연 · 저장·전송되지 않습니다</span>
   <button type="button" class="sb-pdf" id="btn-sample-pdf" aria-expanded="false" aria-controls="sb-menu">PDF 3종</button>
@@ -4896,7 +4896,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
       </div>
       <div class="hh-top">
         <span class="hh-eyebrow" data-app-version-eyebrow>LIFE REPORT · BETA</span>
-        <span class="hh-ver" data-app-version-label>v7.5.4 · 2026.12</span>
+        <span class="hh-ver" data-app-version-label>v7.5.5 · 2026.12</span>
       </div>
       <h2>무엇을 하시겠어요?</h2>
       <p>상담 전 과정을 한 화면에서 시작합니다. 입력·계산과 PDF는 <b>이 기기에서</b> 하고, 로그인해 클라우드 동기화를 켜면 상담 스냅샷(이름·연령대·성별·보험료·담보·계약·고지 체크)만 <b>Supabase(서울)</b>에 저장됩니다. 생년월일·상령일은 이 기기에만 남습니다.</p>
@@ -5112,7 +5112,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 
     <details class="app-foot-details">
       <summary>기준일 · 반영 기능 자세히 보기</summary>
-      <p class="app-foot">기준일 2026-11-17 · v7.5.4 기준점(인쇄(print) 고대비 — 다크 테마 글자색이 흰 종이에 그대로 찍히던 회귀 수정·`.no-print` 규칙 추가 · "보완 후보" 표기는 범위 병기(1차 보완 X만원 / 축 전체 Y만원) · 고객 화면 첫 진입에 가림 모드 제안(기본 OFF·1회 닫기) · 반론·판독 문장 조사(josa) 오류 수정 · 30장 p03 각주—꼬리말·샘플 표식 겹침 해소 · 헤더 eyebrow 정적 버전 표기 제거 · 버전 v7.5.4 일원화) · 이전 회차 기준점은 README.md의 회차별 기록에 있습니다.</p>
+      <p class="app-foot">기준일 2026-11-17 · v7.5.5 기준점(가림 모드 ON→OFF 전환 시 고객 화면 덱이 가림 상태로 남던 결함 수정 — 가림은 모델 사본에만 적용하고 덱 렌더 서명을 다시 그린 뒤 갱신 · 30장 p03 꼬리말 블록 네 문단에 y+높이 ≤ limit−4 가드 추가로 겹침 0 · 인쇄에서 `#sample-bar`·`#sk-lock-fab` 숨김 · p03 `오늘의 한 칸(축 전체 …)` 표기를 `1차 보완 X만원(축 전체 Y만원)` 문형으로 통일 · 버전 v7.5.5 일원화) · 이전 회차 기준점은 README.md의 회차별 기록에 있습니다.</p>
     </details>
   </section>
 
@@ -6071,7 +6071,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 
 <footer class="app-legal no-print" id="app-legal">
   <div class="al-brand">
-    <b>보장분석 라이프 리포트 <em data-app-version>v7.5.4</em></b>
+    <b>보장분석 라이프 리포트 <em data-app-version>v7.5.5</em></b>
     <span>상담 보조 도구 · 실제 지급 여부와 금액은 가입 상품의 약관·증권이 기준입니다</span>
   </div>
   <div class="al-links">
@@ -6084,7 +6084,7 @@ body.is-client .slide{padding-bottom:calc(52px + env(safe-area-inset-bottom,0px)
 (function (root) {
   'use strict';
 
-  const APP_VERSION = 'v7.5.4';
+  const APP_VERSION = 'v7.5.5';
   const APP_VERSION_NUM = APP_VERSION.replace(/^v/, '');
   const APP_VERSION_MONTH = '2026.12';
   const APP_TAGLINE = '고객 맞춤형 보장 점검 · 리모델링 상담 가이드';
@@ -14926,7 +14926,8 @@ const PLAN_FRONT = {
         s.text(`${first.name}`, cx + 11, my + 17, { size: 13, weight: 800, color: C.navy });
         badge(s, cx + cw - 86, my + 8, first.touch);
         s.text(`${first.pct}% · 점수 ${first.score.toFixed(2)} · ${first.pages}p`, cx + cw - 11, my + 21, { size: 6.2, weight: 700, color: C.blue, align: 'right' });
-        s.text(gapSum(first) !== firstGapNeed(first) ? `오늘의 한 칸(축 전체 ${fund(gapSum(first))})` : '오늘의 한 칸', cx + 11, my + 38, { size: 5.6, weight: 800, color: C.muted });
+
+        s.text(gapScope(first) || '오늘의 한 칸', cx + 11, my + 38, { size: 5.6, weight: 800, color: C.muted });
         s.para(PR.firstGapLine(first), cx + 11, my + 47, cw - 22, { size: 6.6, weight: 600, color: C.ink, lh: 1.35 });
         s.text('왜 이 항목인가', cx + 11, my + 68, { size: 5.6, weight: 800, color: C.muted });
         const rl = PR.reasonLines(first);
@@ -15024,16 +15025,21 @@ const PLAN_FRONT = {
       });
       y += 42;
 
-      y = s.para('출처 — 통계청 「2024년 사망원인통계」 · 중앙암등록본부 「2023년 국가암등록통계」 · 심평원 「암질환·뇌혈관질환 진료 현황」 · 건보공단 「2025 주요수술·노인장기요양 통계연보」 · 금융위 보도자료(2026.5.6). 기준일 2026-11-17 · 상품별 약관 우선.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
-      y += 3;
-      y = s.para(PR.NOTE, s.ML, y, s.CW, { size: 6.0, color: C.ink2, lh: 1.4 });
-      y += 3;
+      const footPara = (str, color) => {
+        if (y + s.height(str, s.CW, 6.0, 1.4) > s.limit - 4) return false;
+        y = s.para(str, s.ML, y, s.CW, { size: 6.0, color, lh: 1.4 });
+        y += 3;
+        return true;
+      };
 
-      y = s.para('고객용 3장 순위도 이 30장 플랜북과 같은 엔진(5축 충족도 + 상담가중·시급·실효·난이도)으로 계산합니다. 1장·10장 PDF, 고객용 덱의 1순위도 모두 같은 값입니다.', s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
-      y += 3;
-
+      const srcNote = '출처 — 통계청 「2024년 사망원인통계」 · 중앙암등록본부 「2023년 국가암등록통계」 · 심평원 「암질환·뇌혈관질환 진료 현황」 · 건보공단 「2025 주요수술·노인장기요양 통계연보」 · 금융위 보도자료(2026.5.6). 기준일 2026-11-17 · 상품별 약관 우선.';
+      const rankNote = '고객용 3장 순위도 이 30장 플랜북과 같은 엔진(5축 충족도 + 상담가중·시급·실효·난이도)으로 계산합니다. 1장·10장 PDF, 고객용 덱의 1순위도 모두 같은 값입니다.';
       const lastNote = '순서를 바꾸는 신호 — ① 고객이 먼저 특정 담보를 걱정하면 그 담보를 앞으로 ② 청구 질문이 나오면 그 코드 페이지를 먼저 ③ 증권에서 다른 공백이 확인되면 그 항목으로 교체. 순서는 참고값이고 판단은 설계사가 합니다.';
-      if (y + s.height(lastNote, s.CW, 6.0, 1.4) <= s.limit - 4) s.para(lastNote, s.ML, y, s.CW, { size: 6.0, color: C.muted, lh: 1.4 });
+      footPara(srcNote, C.muted);
+      footPara(PR.NOTE, C.ink2);
+
+      footPara(rankNote, C.muted);
+      footPara(lastNote, C.muted);
       foot(s, no, '터치 로드맵');
     });
 
@@ -16283,15 +16289,17 @@ const PLAN_FRONT = {
 
   function maskModelClient(m) {
     if (!m || !m.client) return m;
+    const out = Object.assign({}, m);
     const raw = String(m.client.name || '');
     const next = Object.assign({}, m.client);
     if (raw) next.name = maskPersonName(raw);
     if (next.birth) next.birth = '****-**-**';
     if (next.ageDay) next.ageDay = Object.assign({}, next.ageDay, { masked: true });
     next.ageMask = true;
-    m.client = next;
-    m.privacyMasked = true;
-    return m;
+
+    out.client = next;
+    out.privacyMasked = true;
+    return out;
   }
 
   function ageMasked(m) {
@@ -16319,10 +16327,10 @@ const PLAN_FRONT = {
     refreshToneColor();
     const m = BK.full(state);
 
-    if (privacyOn()) maskModelClient(m);
-    if (kind === 'summary') return { pages: [summaryPage(m)], m };
-    if (kind === 'detail') return { pages: detailPages(m), m };
-    if (kind === 'advisor') return { pages: advisorPages(m), m };
+    const mv = privacyOn() ? maskModelClient(m) : m;
+    if (kind === 'summary') return { pages: [summaryPage(mv)], m: mv };
+    if (kind === 'detail') return { pages: detailPages(mv), m: mv };
+    if (kind === 'advisor') return { pages: advisorPages(mv), m: mv };
     throw new Error('unknown report kind: ' + kind);
   }
 
@@ -17334,12 +17342,15 @@ const PLAN_FRONT = {
      ========================================================= */
   function render(state) {
     S = state;
-    const m = BojangModel.full(S);
+    /* v7.5.5 — 가림은 모델 "사본"에만 적용합니다.
+       이전 회차까지는 BojangModel.full(S) 이 돌려준 모델을 그 자리에서 가렸습니다(in-place).
+       그러면 가림을 끈 뒤 다시 그릴 때 이미 가려진 모델이 남아 고객 화면 덱이 김*연·D-가림
+       상태로 되그려졌습니다(새로고침해야만 풀림). 원본 모델은 언제나 실제 값입니다. */
+    let m = BojangModel.full(S);
     /* v7.5.1 — 상담 중 가림 모드면 고객 화면에서도 이름·생년월일·상령일을 가립니다 */
     try {
-      if (root.BojangReport && root.BojangReport.privacy && root.BojangReport.privacy.on()) {
-        root.BojangReport.privacy.maskModelClient(m);
-      }
+      const P = root.BojangReport && root.BojangReport.privacy;
+      if (P && P.on()) m = P.maskModelClient(Object.assign({}, m));
     } catch (e) { /* 가림 실패는 원본 표시 */ }
     slides = buildSlides(m).sort((a, b) => a.no - b.no);
     const stage = $('#deck-stage');
@@ -17568,7 +17579,7 @@ const PLAN_FRONT = {
     });
     $('#deck-prev').addEventListener('click', prev);
     $('#deck-next').addEventListener('click', next);
-    /* v7.5.4 — 가림 모드 제안: 켜면 바로 적용(확인 모달 없이), 닫으면 다시 뜨지 않습니다 */
+    /* 4라운드 보완검증 — 가림 모드 제안: 켜면 바로 적용(확인 모달 없이), 닫으면 다시 뜨지 않습니다 */
     const pHint = $('#deck-privacy-hint');
     const pHintYes = $('#deck-privacy-yes');
     const pHintNo = $('#deck-privacy-no');
@@ -17688,12 +17699,21 @@ const PLAN_FRONT = {
 
   function refresh(state, opts) {
     if (!state) return;
-    if (opts && opts.reset) { built = false; cur = 0; lastSig = ''; }
+    if (opts && opts.reset) {
+      /* v7.5.5 — 고객 화면을 보는 중에 다시 그리는 경우(가림 모드 ON→OFF)에는 보던 장을
+         유지합니다. 새 상담·초기화처럼 덱이 닫힌 상태의 리셋만 1번부터 다시 봅니다. */
+      const onAir = state.view === 'client' && built;
+      built = false; cur = onAir ? cur : 0; lastSig = '';
+    }
     if (state.view !== 'client' && !built) return;
     if (state.view === 'client') {
       const sig = signature(state);
       if (sig !== lastSig) {
         const keep = cur;              /* v7.5.2 — 가림 모드 토글로 다시 그려도 보던 장을 유지 */
+        /* v7.5.5 — 그린 뒤에 서명을 갱신합니다. 이전 회차까지는 show() 만 lastSig 를 적어 두어서
+           가림 ON(서명 A) → OFF(서명 A) 처럼 이전 서명으로 되돌아오면 "바뀐 게 없다"고 판단해
+           다시 그리지 않았습니다(그래서 덱이 가려진 채로 남았습니다). */
+        lastSig = sig;
         render(state);
         if (keep) goTo(keep, true);
       }
@@ -24235,7 +24255,7 @@ const PLAN_FRONT = {
 
       try {
         const app = root.BojangApp;
-        if (root.BojangDeck && root.BojangDeck.refresh && app && app.state) root.BojangDeck.refresh(app.state, {});
+        if (root.BojangDeck && root.BojangDeck.refresh && app && app.state) root.BojangDeck.refresh(app.state, on ? {} : { reset: true });
       } catch (e) {   }
       const chip = $('#sk-privacy-chip');
       if (chip) {
@@ -24529,7 +24549,8 @@ const PLAN_FRONT = {
     return '<button type="button" class="sk-privacy-chip no-print" id="sk-privacy-chip" aria-pressed="false">🙈 가림 모드 OFF</button>';
   }
   function lockFabHTML() {
-    return '<button type="button" class="sk-lock-fab" id="sk-lock-fab" aria-label="화면 잠금">🔒</button>';
+
+    return '<button type="button" class="sk-lock-fab no-print" id="sk-lock-fab" aria-label="화면 잠금">🔒</button>';
   }
 
   function submitPin() {
