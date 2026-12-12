@@ -1566,7 +1566,7 @@
       const p = prefsSet({ privacy: !!on });
       this.refresh();
       /* v7.5.2 — 고객 화면(덱)은 가림 모드를 렌더 서명에 넣어 두었으므로, 토글하면 즉시 다시 그립니다.
-         v7.5.5 — 끌 때는 덱을 처음부터 다시 그립니다(reset). 서명만 바뀌는 경로에 기대지 않고
+         직전 회차 — 끌 때는 덱을 처음부터 다시 그립니다(reset). 서명만 바뀌는 경로에 기대지 않고
          가림을 켜기 전의 원래 이름·D-day 값으로 바로 복원되게 합니다(보던 장은 유지). */
       try {
         const app = root.BojangApp;
@@ -1601,7 +1601,7 @@
          고객 실명이 보이는 모든 영역을 마스킹합니다(4호 봇 적발 결함). */
       const targets = ['#deck', '#view-live', '#live-body', '#cs-name', '#client-banner', '#home-client',
         '#view-analysis', '#view-home', '#view-toolkit', '#summary', '#client-strip', '#kakao-preview',
-        '#deck-stage', '#view-guide', '#view-quick'];
+        '#deck-stage', '#view-guide', '#view-quick', '#sample-bar'];   /* v7.5.6 — 샘플 체험 배지도 복원 대상 */
       const hosts = [];
       targets.forEach((sel) => { const h = $(sel); if (h && hosts.indexOf(h) < 0) hosts.push(h); });
       if (!hosts.length) hosts.push(document.body);
@@ -1625,6 +1625,18 @@
           if (!this.originals.has(node)) this.originals.set(node, node.nodeValue);
           const masked = this.maskText(this.originals.get(node));
           if (node.nodeValue !== masked) node.nodeValue = masked;
+        });
+      }
+      /* v7.5.6 — 끌 때는 본문 전체에서 원문을 되돌립니다.
+         켤 때의 두 번째 패스(본문 전체)에서 가려진 노드가 targets 밖이면(예: 데스크톱 상단
+         #sample-bar 배지의 '가상 고객 김서연') 복원되지 않아 새로고침 전까지 '김*연'으로 남았습니다.
+         끄는 경로에서도 같은 범위를 한 번 훑어 즉시 원문으로 돌립니다. */
+      if (!on && this.originals && hosts.indexOf(document.body) < 0) {
+        this.walk(document.body, (node) => {
+          if (!this.originals.has(node)) return;
+          const orig = this.originals.get(node);
+          if (node.nodeValue !== orig) node.nodeValue = orig;
+          this.originals.delete(node);
         });
       }
       const chip = $('#sk-privacy-chip');
@@ -1872,7 +1884,7 @@
     return '<button type="button" class="sk-privacy-chip no-print" id="sk-privacy-chip" aria-pressed="false">🙈 가림 모드 OFF</button>';
   }
   function lockFabHTML() {
-    /* v7.5.5 — 인쇄(PDF 저장·출력)에서 이 동그란 잠금 버튼이 종이에 찍히던 문제: .no-print */
+    /* 직전 회차 — 인쇄(PDF 저장·출력)에서 이 동그란 잠금 버튼이 종이에 찍히던 문제: .no-print */
     return '<button type="button" class="sk-lock-fab no-print" id="sk-lock-fab" aria-label="화면 잠금">🔒</button>';
   }
 

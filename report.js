@@ -1850,7 +1850,7 @@
       y = s.sectionHead(s.ML, y, s.CW, '05', '다음 단계 체크리스트', '고객과 함께 확인합니다');
       y = s.checks(s.ML, y, s.CW, [
         '증권 원본(또는 앱 캡처)으로 담보명·코드·지급 조건 확인',
-        '가장 비어 있는 1순위 한 칸의 금액 결정',
+        '1순위 한 칸의 보완 금액 결정',
         '실손 세대 확인 후 유지 / 선택형 할인 / 5세대 전환 비교',
         '갱신 시점과 예상 보험료, 만기 이후 대안 확인',
         '고지의무 3·1·5(간편 3·2·5) 질문지 작성 · 다음 상담일 확정'
@@ -2322,9 +2322,12 @@
       const first = plan.first;
       const second = plan.second;
       const third = plan.order.filter((x) => !x.hold)[2] || null;
-      /* v7.5.1 — 맨 위 한 줄 결론(부이 대리 1라운드 지적: 상단 결론 부재) */
+      /* v7.5.1 — 맨 위 한 줄 결론(부이 대리 1라운드 지적: 상단 결론 부재)
+         v7.5.6 — 닥터총괄 지적: '1순위'를 '가장 비어 있다'로 적으면 충족도 최저 축과 충돌합니다
+         (예: 고객 화면 "최저 충족도는 간병비 8%" ↔ p03는 심장 28%를 '가장 비어 있다'로 적음).
+         축 이름은 그대로 두고 '충족도 %'와 '상담 우선순위 1위'를 분리해 적습니다. */
       const concl = first
-        ? `${m.client.name}님은 ${first.name} 보장이 ${first.pct}%로 가장 비어 있습니다 — 오늘은 이 한 칸(${first.touch.code})부터 정합니다.`
+        ? `${m.client.name}님의 ${first.name} 충족도는 ${first.pct}%이며, 상담 우선순위는 1위입니다 — 오늘은 이 한 칸(${first.touch.code})부터 정합니다.`
         : `${m.client.name}님은 5대 담보가 모두 기준선을 넘었습니다 — 오늘은 갱신·중복·제도만 확인하고 다음 점검 날짜를 잡습니다.`;
       y = noteStrip(s, y, concl, { size: 7.2, weight: 800, fill: C.hero, stroke: C.hero, accent: C.heroOk, color: '#fff' });
       y += 8;
@@ -2363,7 +2366,7 @@
         s.text(`${first.name}`, cx + 11, my + 17, { size: 13, weight: 800, color: C.navy });
         badge(s, cx + cw - 86, my + 8, first.touch);
         s.text(`${first.pct}% · 점수 ${first.score.toFixed(2)} · ${first.pages}p`, cx + cw - 11, my + 21, { size: 6.2, weight: 700, color: C.blue, align: 'right' });
-        /* v7.5.5 — 이 카드만 "오늘의 한 칸(축 전체 …)"로 따로 적던 표기를 1장·10장·덱과 같은
+        /* 직전 회차 — 이 카드만 "오늘의 한 칸(축 전체 …)"로 따로 적던 표기를 1장·10장·덱과 같은
            "1차 보완 X만원(축 전체 Y만원)" 문형으로 통일합니다(같은 값이면 괄호 없음). */
         s.text(gapScope(first) || '오늘의 한 칸', cx + 11, my + 38, { size: 5.6, weight: 800, color: C.muted });
         s.para(PR.firstGapLine(first), cx + 11, my + 47, cw - 22, { size: 6.6, weight: 600, color: C.ink, lh: 1.35 });
@@ -2464,7 +2467,7 @@
         s.para(l[1], x + 7, y + 16, lw - 14, { size: 4.8, color: C.muted, lh: 1.2 });
       });
       y += 42;
-      /* v7.5.5 — p03 꼬리말 블록은 "남은 자리에 다 들어갈 때만" 그립니다.
+      /* 직전 회차 — p03 꼬리말 블록은 "남은 자리에 다 들어갈 때만" 그립니다.
          출처·면책·순위 병기·순서 신호 네 문단 모두 같은 가드(y + 높이 ≤ limit - 4)를 씁니다.
          이전 회차까지는 "고객용 3장 순위도…" 문단에 가드가 없어, 위 내용이 한 줄이라도 더 길어진
          프로파일(전 항목 고보장)에서 그 문단(y 805.8~821.1)이 꼬리말 구분선(810pt)·글자(813.9pt)를
@@ -2707,7 +2710,7 @@
       y += 8;
       y = blockTitle(s, y, '제도 신청 순서 — 놓치면 환급도 놓칩니다', '진단·퇴원 직후에 움직입니다');
       const steps3 = [
-        ['① 산정특례', '진단 후 30일 안에 신청해야 확진일부터 적용'],
+        ['① 산정특례', '확진일로부터 30일 이내 신청 → 확진일부터 소급'],
         ['② 상한제', '다음 해 8월경 사후환급 — 청구하지 않으면 그대로'],
         ['③ 실손', '급여 본인부담 영수증·세부내역서로 청구 (3년 소멸시효)']
       ];
@@ -2728,6 +2731,13 @@
           ['장기요양', '장기요양인정신청서·의사소견서', '공단 지사 · 등급판정위원회'],
           ['재난적의료비', '가구 소득·재산 증빙, 진료비 내역', '공단·심사 후 지원']
         ].map((r) => [{ text: r[0], weight: 700, color: C.navy }, r[1], { text: r[2], color: C.ink2 }]), { widths: [84, 236, 195], size: 5.8, rowH: 15, align: ['left', 'left', 'left'] });
+      }
+      y += 6;
+      /* v7.5.6 — 닥터총괄 p06 지적: 옛 표기는 일률 20%와 7%의 비교(효과)를 등록 시점 기준과
+         한 문장에 섞었습니다. 카드 본문은 '적용 대상 급여 본인부담률'만 적고,
+         적용 시작일은 고시 제7조 기준을 별도 안내로 분리합니다. */
+      if (s.limit - y > 34) {
+        y = noteStrip(s, y, '산정특례 적용 시작일(고시 제7조) — 확진일로부터 30일 이내에 신청하면 확진일부터 소급 적용되고, 그 이후 신청은 신청일부터 적용됩니다(고시상 예외 있음).', { size: 5.8 });
       }
       y += 4;
       foot(s, no, '제도 활용');
@@ -3782,7 +3792,7 @@
     if (next.birth) next.birth = '****-**-**';
     if (next.ageDay) next.ageDay = Object.assign({}, next.ageDay, { masked: true });
     next.ageMask = true;
-    /* v7.5.5 — 넘겨받은 모델을 그 자리에서 고치지 않고 사본을 돌려줍니다.
+    /* 직전 회차 — 넘겨받은 모델을 그 자리에서 고치지 않고 사본을 돌려줍니다.
        (원본 모델을 그대로 쓰는 쪽에서 가림이 남던 사고를 막습니다) */
     out.client = next;
     out.privacyMasked = true;
@@ -3816,7 +3826,7 @@
     refreshToneColor();
     const m = BK.full(state);
     /* v6.1.1 — 상담 중 가림 모드가 켜져 있으면 인쇄물에도 실명을 남기지 않습니다
-       v7.5.5 — 원본 모델은 그대로 두고 사본에만 가림을 적용합니다 */
+       직전 회차 — 원본 모델은 그대로 두고 사본에만 가림을 적용합니다 */
     const mv = privacyOn() ? maskModelClient(m) : m;
     if (kind === 'summary') return { pages: [summaryPage(mv)], m: mv };
     if (kind === 'detail') return { pages: detailPages(mv), m: mv };
